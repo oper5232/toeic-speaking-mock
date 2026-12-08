@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="토익스피킹" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>토익스피킹 실전 모의테스트 (Part 1~5)</title>
   <style>
     :root {
@@ -1156,6 +1164,7 @@
         <span>토익스피킹 모의테스트</span>
       </button>
       <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="btnInstallApp" type="button" style="display:none;">📲 앱 설치</button>
         <button class="btn btn-secondary btn-sm" id="btnOpenAiSettings" type="button">⚙️ AI 채점</button>
         <button class="btn btn-accent btn-sm" id="btnOpenTemplates" type="button">만능 템플릿</button>
         <button class="btn btn-secondary btn-sm" id="btnBackHome" type="button" style="display:none;">홈으로</button>
@@ -3628,6 +3637,52 @@ Return ONLY valid JSON with this exact schema:
 
     // Init
     renderHome();
+
+    // =========================================================
+    // 10. PWA SERVICE WORKER & INSTALL BUTTON
+    // =========================================================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    const btnInstallApp = document.getElementById("btnInstallApp");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone && btnInstallApp) {
+        btnInstallApp.style.display = "inline-flex";
+      }
+    });
+
+    if (isIOS && !isStandalone && btnInstallApp) {
+      btnInstallApp.style.display = "inline-flex";
+    }
+
+    if (btnInstallApp) {
+      btnInstallApp.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === "accepted") {
+            btnInstallApp.style.display = "none";
+          }
+          deferredInstallPrompt = null;
+        } else if (isIOS) {
+          alert("아이폰(Safari)에서 앱처럼 설치하려면:\n하단 공유 버튼(□↑) → '홈 화면에 추가'를 눌러 주세요!");
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      if (btnInstallApp) btnInstallApp.style.display = "none";
+      deferredInstallPrompt = null;
+    });
   </script>
 </body>
 </html>
