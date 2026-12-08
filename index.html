@@ -858,6 +858,128 @@
       font-style: italic;
     }
 
+    .transcript-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+
+    /* Score Card */
+    .score-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .score-result-box {
+      display: none;
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .score-result-box.open {
+      display: block;
+    }
+
+    .score-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-big {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+    }
+
+    .score-checklist {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .check-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+    }
+
+    .check-item.ok {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .check-item.warn {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .ai-correction-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-top: 10px;
+      white-space: pre-line;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    @media (max-width: 720px) {
+      .score-checklist {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .playback-row {
       width: 100%;
       display: flex;
@@ -1034,6 +1156,7 @@
         <span>토익스피킹 모의테스트</span>
       </button>
       <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btnOpenAiSettings" type="button">⚙️ AI 채점</button>
         <button class="btn btn-accent btn-sm" id="btnOpenTemplates" type="button">만능 템플릿</button>
         <button class="btn btn-secondary btn-sm" id="btnBackHome" type="button" style="display:none;">홈으로</button>
       </div>
@@ -1062,8 +1185,8 @@
             <div class="stat-value" id="statPercent">0%</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">총 녹음 횟수</div>
-            <div class="stat-value" id="statRecordings">0회</div>
+            <div class="stat-label">예상 등급 (채점 기준)</div>
+            <div class="stat-value" id="statEstLevel" style="font-size:1.08rem;padding-top:2px;">채점 전</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">최근 연습</div>
@@ -1142,11 +1265,19 @@
 
           <div class="transcript-box">
             <div class="transcript-label">
-              <span>실시간 음성 인식 텍스트 (영어 STT)</span>
+              <span>내 답변 텍스트 (실시간 영어 STT · 직접 수정 가능)</span>
               <span id="wordCountBadge">0 words</span>
             </div>
-            <div id="transcriptOutput" style="color:var(--text-subtle);">녹음을 시작하면 말한 내용이 여기에 표시됩니다.</div>
+            <textarea id="transcriptInput" class="transcript-textarea" placeholder="마이크로 말하면 여기에 영어로 자동 입력됩니다. (모바일에서 음성 인식이 안 될 경우 직접 입력 후 채점할 수도 있습니다.)"></textarea>
+            <div id="transcriptInterim" class="transcript-interim" style="font-size:0.84rem;margin-top:4px;"></div>
           </div>
+
+          <div class="score-actions">
+            <button class="btn btn-primary btn-sm" id="btnLocalScore" type="button">📊 즉시 자동 채점 (무료)</button>
+            <button class="btn btn-accent btn-sm" id="btnAiScore" type="button">✨ AI 정밀 채점 (Gemini)</button>
+          </div>
+
+          <div class="score-result-box" id="scoreResultBox"></div>
 
           <div class="playback-row" id="playbackRow" style="display:none;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -1199,6 +1330,41 @@
       </div>
     </section>
   </main>
+
+  <!-- AI SETTINGS MODAL -->
+  <div class="modal-backdrop" id="aiSettingsModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-head">
+        <h3 id="aiModalTitle" style="margin:0;font-size:1.08rem;">✨ AI 정밀 채점 설정 (Gemini API)</h3>
+        <button class="btn btn-secondary btn-sm" id="btnCloseAiSettings" type="button">닫기</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-muted);">
+        본인의 <strong>Gemini API 키</strong>를 입력하면 실제 ETS 채점 기준(내용·문법·어휘·구성)으로 상세 점수와 문장 교정을 받을 수 있습니다.
+        키는 <strong>현재 브라우저(localStorage)에만 저장</strong>되며 외부 서버나 GitHub에 저장되지 않습니다.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label for="geminiKeyInput" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:5px;">Gemini API Key</label>
+        <input id="geminiKeyInput" type="password" class="input-field" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="geminiModelSelect" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:5px;">모델 선택</label>
+        <select id="geminiModelSelect" class="input-field">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (권장 · 빠름)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" id="btnClearAiKey" type="button">키 삭제</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnSaveAiKey" type="button">저장하기</button>
+        </div>
+      </div>
+      <div id="aiKeyStatusMsg" style="margin-top:10px;font-size:0.82rem;color:var(--success);"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:0.8rem;color:var(--text-subtle);">
+        💡 API 키가 없어도 <strong>「즉시 자동 채점 (무료)」</strong> 기능은 제한 없이 바로 사용할 수 있습니다.
+      </div>
+    </div>
+  </div>
 
   <!-- TEMPLATES MODAL -->
   <div class="modal-backdrop" id="templatesModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -2233,6 +2399,22 @@
     // 2. STATE & PERSISTENCE (localStorage)
     // =========================================================
     const STORAGE_KEY = "toeic_speaking_mock_v1";
+    const AI_CONFIG_KEY = "toeic_speaking_ai_cfg_v1";
+
+    function loadAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { apiKey: p.apiKey || "", model: p.model || "gemini-2.5-flash" };
+        }
+      } catch (e) {}
+      return { apiKey: "", model: "gemini-2.5-flash" };
+    }
+
+    function saveAiConfig(cfg) {
+      try { localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
 
     function loadProgress() {
       try {
@@ -2244,11 +2426,12 @@
             totalRecordings: Number(parsed.totalRecordings) || 0,
             lastPracticeAt: parsed.lastPracticeAt || null,
             transcripts: parsed.transcripts || {},
-            notes: parsed.notes || {}
+            notes: parsed.notes || {},
+            scores: parsed.scores || {}
           };
         }
       } catch (e) {}
-      return { completedIds: [], totalRecordings: 0, lastPracticeAt: null, transcripts: {}, notes: {} };
+      return { completedIds: [], totalRecordings: 0, lastPracticeAt: null, transcripts: {}, notes: {}, scores: {} };
     }
 
     function saveProgress() {
@@ -2297,12 +2480,20 @@
       btnOpenTemplates: document.getElementById("btnOpenTemplates"),
       btnCloseTemplates: document.getElementById("btnCloseTemplates"),
       templatesModal: document.getElementById("templatesModal"),
+      btnOpenAiSettings: document.getElementById("btnOpenAiSettings"),
+      btnCloseAiSettings: document.getElementById("btnCloseAiSettings"),
+      aiSettingsModal: document.getElementById("aiSettingsModal"),
+      geminiKeyInput: document.getElementById("geminiKeyInput"),
+      geminiModelSelect: document.getElementById("geminiModelSelect"),
+      btnSaveAiKey: document.getElementById("btnSaveAiKey"),
+      btnClearAiKey: document.getElementById("btnClearAiKey"),
+      aiKeyStatusMsg: document.getElementById("aiKeyStatusMsg"),
       btnResetProgress: document.getElementById("btnResetProgress"),
       btnStartFullMock: document.getElementById("btnStartFullMock"),
 
       statCompleted: document.getElementById("statCompleted"),
       statPercent: document.getElementById("statPercent"),
-      statRecordings: document.getElementById("statRecordings"),
+      statEstLevel: document.getElementById("statEstLevel"),
       statLastPractice: document.getElementById("statLastPractice"),
       heroProgressFill: document.getElementById("heroProgressFill"),
       statPartSummary: document.getElementById("statPartSummary"),
@@ -2326,8 +2517,12 @@
       btnMic: document.getElementById("btnMic"),
       micStatus: document.getElementById("micStatus"),
       levelFill: document.getElementById("levelFill"),
-      transcriptOutput: document.getElementById("transcriptOutput"),
+      transcriptInput: document.getElementById("transcriptInput"),
+      transcriptInterim: document.getElementById("transcriptInterim"),
       wordCountBadge: document.getElementById("wordCountBadge"),
+      btnLocalScore: document.getElementById("btnLocalScore"),
+      btnAiScore: document.getElementById("btnAiScore"),
+      scoreResultBox: document.getElementById("scoreResultBox"),
       playbackRow: document.getElementById("playbackRow"),
       audioPlayback: document.getElementById("audioPlayback"),
       btnDownloadAudio: document.getElementById("btnDownloadAudio"),
@@ -2407,9 +2602,20 @@
 
       el.statCompleted.textContent = `${doneCount} / ${totalQ}`;
       el.statPercent.textContent = `${pct}%`;
-      el.statRecordings.textContent = `${state.progress.totalRecordings}회`;
       el.statLastPractice.textContent = formatDateShort(state.progress.lastPracticeAt);
       el.heroProgressFill.style.width = `${pct}%`;
+
+      // Estimated ETS level from scored questions
+      const scoreEntries = Object.values(state.progress.scores || {});
+      if (scoreEntries.length === 0) {
+        el.statEstLevel.textContent = "채점 전";
+      } else {
+        const earned = scoreEntries.reduce((s, x) => s + (Number(x.score) || 0), 0);
+        const possible = scoreEntries.reduce((s, x) => s + (Number(x.maxScore) || 3), 0);
+        const ratio = possible > 0 ? earned / possible : 0;
+        const est = ratioToEtsLevel(ratio);
+        el.statEstLevel.textContent = `${est.level} (${est.approxScore}점)`;
+      }
 
       const completedSets = TEST_SETS.filter(s => {
         const sqs = QUESTIONS.filter(q => q.setId === s.id);
@@ -2655,11 +2861,19 @@
         });
       }
 
-      // Restore saved transcript if any
+      // Restore saved transcript & previous score if any
       const prevTrans = state.progress.transcripts[q.id] || "";
       state.finalTranscript = prevTrans;
       updateTranscriptUI(prevTrans, "");
       clearPlaybackUI();
+
+      const savedScore = state.progress.scores && state.progress.scores[q.id];
+      if (savedScore) {
+        renderScoreResult(savedScore);
+      } else {
+        el.scoreResultBox.classList.remove("open");
+        el.scoreResultBox.innerHTML = "";
+      }
 
       // Model answer (collapsed by default on new question)
       el.modelAnswerWrap.classList.remove("open");
@@ -2789,14 +3003,295 @@
       const combined = (finalText + " " + interimText).trim();
       const words = combined ? combined.split(/\s+/).filter(Boolean).length : 0;
       el.wordCountBadge.textContent = `${words} words`;
+      el.transcriptInput.value = finalText;
+      el.transcriptInterim.textContent = interimText ? `인식 중: ${interimText}` : "";
+    }
 
-      if (!combined) {
-        el.transcriptOutput.innerHTML = `<span style="color:var(--text-subtle);">녹음을 시작하면 말한 내용이 여기에 표시됩니다.</span>`;
-      } else {
-        el.transcriptOutput.innerHTML =
-          `<span>${escapeHtml(finalText)}</span>` +
-          (interimText ? ` <span class="transcript-interim">${escapeHtml(interimText)}</span>` : "");
+    // =========================================================
+    // 8B. AUTOMATED SCORING (LOCAL RUBRIC + GEMINI AI)
+    // =========================================================
+    function ratioToEtsLevel(ratio) {
+      if (ratio >= 0.88) return { level: "AL", approxScore: "170~200" };
+      if (ratio >= 0.76) return { level: "IH", approxScore: "140~160" };
+      if (ratio >= 0.65) return { level: "IM3", approxScore: "130" };
+      if (ratio >= 0.54) return { level: "IM2", approxScore: "120" };
+      if (ratio >= 0.42) return { level: "IM1", approxScore: "110" };
+      return { level: "IL", approxScore: "80~100" };
+    }
+
+    function tokenizeWords(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9'\s]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    const STOP_WORDS = new Set(["the","a","an","is","are","was","were","be","been","to","of","in","on","at","for","and","or","but","with","this","that","it","its","they","them","their","he","she","we","you","i","my","your","our","can","will","would","should","have","has","had","do","does","did","as","by","from","about","into","not","so","very","there","here","some","any","all"]);
+
+    function extractContentWords(str) {
+      return [...new Set(tokenizeWords(str).filter(w => w.length >= 3 && !STOP_WORDS.has(w)))];
+    }
+
+    function evaluateLocalScore(q, rawText) {
+      const text = (rawText || "").trim();
+      const lower = text.toLowerCase();
+      const words = tokenizeWords(text);
+      const wordCount = words.length;
+      const maxScore = q.partId === 5 ? 5 : 3;
+
+      if (wordCount < 3) {
+        return {
+          mode: "local",
+          score: 0,
+          maxScore,
+          estimatedLevel: "채점 불가",
+          checklist: [{ ok: false, label: "답변 텍스트가 너무 짧습니다 (최소 3단어 이상 필요)" }],
+          feedback: ["마이크로 답변을 녹음하거나 위 텍스트 칸에 답변을 입력한 뒤 채점해 주세요."],
+          updatedAt: new Date().toISOString()
+        };
       }
+
+      const checklist = [];
+      const feedback = [];
+      let score = 0;
+
+      if (q.partId === 1) {
+        const targetWords = tokenizeWords(q.passage);
+        const userSet = new Set(words);
+        let matched = 0;
+        const missed = [];
+        for (const tw of targetWords) {
+          if (userSet.has(tw)) matched++;
+          else if (!missed.includes(tw)) missed.push(tw);
+        }
+        const accuracy = targetWords.length > 0 ? matched / targetWords.length : 0;
+        const lenRatio = targetWords.length > 0 ? Math.min(1, wordCount / targetWords.length) : 0;
+        checklist.push({ ok: accuracy >= 0.8, label: `지문 단어 일치율: ${Math.round(accuracy * 100)}%` });
+        checklist.push({ ok: lenRatio >= 0.85, label: `완독 분량: ${wordCount} / ${targetWords.length} words` });
+
+        if (accuracy >= 0.88 && lenRatio >= 0.85) score = 3.0;
+        else if (accuracy >= 0.72) score = 2.5;
+        else if (accuracy >= 0.55) score = 2.0;
+        else score = 1.5;
+
+        if (missed.length > 0) {
+          feedback.push(`놓쳤거나 인식이 약한 단어: ${missed.slice(0, 8).join(", ")}`);
+        } else {
+          feedback.push("지문의 거의 모든 단어를 정확하게 읽었습니다! 강세와 억양만 점검해 보세요.");
+        }
+      } else if (q.partId === 2) {
+        const hasPlace = /(picture|photo|taken|outdoors|indoors|library|park|office|construction|stair|seminar|room|site|meeting)/.test(lower);
+        const hasProg = /\b(is|are|'s|'re)\s+\w+ing\b/.test(lower);
+        const hasPos = /(left|right|middle|center|foreground|background|next to|behind|front|beside|overall|seems? like|looks? like)/.test(lower);
+        const modelKw = extractContentWords(q.modelAnswer);
+        const kwHits = modelKw.filter(k => lower.includes(k)).length;
+        const kwRatio = modelKw.length ? kwHits / modelKw.length : 0;
+        const goodLen = wordCount >= 40;
+
+        checklist.push({ ok: hasPlace, label: hasPlace ? "✅ 장소 규정 표현 포함" : "⚠️ 장소 표현 부족 (This picture was taken...)" });
+        checklist.push({ ok: hasProg, label: hasProg ? "✅ 현재진행형(be ~ing) 사용" : "⚠️ 현재진행형 동작 표현 부족" });
+        checklist.push({ ok: hasPos, label: hasPos ? "✅ 위치·배경·마무리 표현 포함" : "⚠️ 위치/배경(left/right/background) 보완 필요" });
+        checklist.push({ ok: goodLen, label: `${goodLen ? "✅" : "⚠️"} 답변 분량: ${wordCount} words (권장 45+)` });
+
+        let pts = 0;
+        if (hasPlace) pts += 0.6;
+        if (hasProg) pts += 0.8;
+        if (hasPos) pts += 0.6;
+        if (goodLen) pts += 0.5;
+        if (kwRatio >= 0.25) pts += 0.5;
+        score = Math.min(3.0, Math.max(1.0, Math.round(pts * 2) / 2));
+
+        if (!hasProg) feedback.push("인물 동작은 반드시 현재진행형(is talking, are walking 등)으로 말해야 감점을 피합니다.");
+        if (!goodLen) feedback.push("30초를 채우려면 장소 → 중심 인물 → 배경 → 전체 분위기 순서로 45단어 이상 말해 보세요.");
+        if (score >= 2.5) feedback.push("핵심 구조(장소·동작·배경)가 잘 갖춰진 안정적인 사진 묘사입니다!");
+      } else if (q.partId === 3) {
+        const isLong = q.speakSec >= 30;
+        const targetWords = isLong ? 45 : 18;
+        const goodLen = wordCount >= targetWords;
+        const hasReason = /(because|first|second|also|therefore|for example|this means|so|prefer|think|since)/.test(lower);
+        const topicKw = extractContentWords((q.questionText || "") + " " + q.modelAnswer);
+        const hits = topicKw.filter(k => lower.includes(k)).length;
+        const relevant = hits >= 2;
+
+        checklist.push({ ok: goodLen, label: `${goodLen ? "✅" : "⚠️"} 분량: ${wordCount} words (권장 ${targetWords}+)` });
+        checklist.push({ ok: hasReason, label: hasReason ? "✅ 이유·연결어 사용" : "⚠️ 이유/연결어(because, First, Also) 보완" });
+        checklist.push({ ok: relevant, label: relevant ? "✅ 질문 주제 키워드 반영" : "⚠️ 질문 키워드를 첫 문장에 카피해 보세요" });
+
+        let pts = 0.8 + (goodLen ? 0.9 : 0.3) + (hasReason ? 0.7 : 0.2) + (relevant ? 0.6 : 0.1);
+        score = Math.min(3.0, Math.max(1.0, Math.round(pts * 2) / 2));
+        if (!goodLen) feedback.push(isLong ? "Q7(30초)은 결론 + 이유 2개 + 마무리로 45단어 이상 말해 보세요." : "15초 문항은 직답 + 간단한 이유 1줄(20단어 이상)이 좋습니다.");
+        if (!hasReason) feedback.push("because, First, Second, Therefore 같은 연결어를 넣으면 점수가 크게 올라갑니다.");
+        if (score >= 2.5) feedback.push("질문 의도에 맞고 구조가 명확한 좋은 답변입니다!");
+      } else if (q.partId === 4) {
+        const modelKw = extractContentWords(q.modelAnswer);
+        const hits = modelKw.filter(k => lower.includes(k));
+        const kwRatio = modelKw.length ? hits.length / modelKw.length : 0;
+        const hasSentence = /\b(will|there is|there are|has been|was supposed|you will|it will)\b/.test(lower);
+        const hasPrep = /\b(at|on|in|with|by|from|to)\b/.test(lower);
+
+        checklist.push({ ok: kwRatio >= 0.45, label: `표 핵심 정보 반영: ${Math.round(kwRatio * 100)}%` });
+        checklist.push({ ok: hasSentence, label: hasSentence ? "✅ 완전한 문장 구조 사용" : "⚠️ 단어 나열 주의 (It will be / There is 사용)" });
+        checklist.push({ ok: hasPrep, label: hasPrep ? "✅ 전치사(at/on/in/with/by) 포함" : "⚠️ 시간·장소 전치사 점검 필요" });
+
+        let pts = (kwRatio >= 0.6 ? 1.5 : kwRatio >= 0.35 ? 1.0 : 0.5) + (hasSentence ? 0.9 : 0.3) + (hasPrep ? 0.6 : 0.2);
+        score = Math.min(3.0, Math.max(1.0, Math.round(pts * 2) / 2));
+        if (kwRatio < 0.5) feedback.push("표의 핵심 날짜·시각·행사명/취소 여부를 빠짐없이 포함했는지 모범 답안과 비교해 보세요.");
+        if (!hasSentence) feedback.push("단어만 끊어 말하지 말고 'It will be held ~', 'First, at ~, there is ~'처럼 완전한 문장으로 답하세요.");
+        if (score >= 2.5) feedback.push("표의 핵심 정보와 문장 구조가 정확합니다!");
+      } else {
+        // Part 5 (5 points)
+        const hasStance = /(agree|disagree|think|believe|opinion|statement)/.test(lower);
+        const hasReasons = /(most of all|first|second|on top of that|also|in addition|because)/.test(lower);
+        const hasExample = /(experience|example|news|report|instance|worked|when i|majority)/.test(lower);
+        const goodLen = wordCount >= 80;
+        const midLen = wordCount >= 45;
+
+        checklist.push({ ok: hasStance, label: hasStance ? "✅ 명확한 찬반 입장 제시" : "⚠️ 서론에 찬반 입장(I agree/disagree) 필수" });
+        checklist.push({ ok: hasReasons, label: hasReasons ? "✅ 이유·전환 연결어 사용" : "⚠️ Most of all / On top of that 연결어 보완" });
+        checklist.push({ ok: hasExample, label: hasExample ? "✅ 구체적 예시(경험/보도자료) 포함" : "⚠️ 예시(From my experience / news report) 필수" });
+        checklist.push({ ok: goodLen, label: `${goodLen ? "✅" : "⚠️"} 60초 분량: ${wordCount} words (AL 권장 85+)` });
+
+        let pts = (hasStance ? 1.0 : 0.3) + (hasReasons ? 1.2 : 0.4) + (hasExample ? 1.3 : 0.3) + (goodLen ? 1.5 : midLen ? 0.9 : 0.4);
+        score = Math.min(5.0, Math.max(1.0, Math.round(pts * 2) / 2));
+
+        if (!hasExample) feedback.push("Part 5는 이유만 있으면 만점이 어렵습니다. 내 경험(과거 시제)이나 보도자료 예시를 꼭 넣어 주세요.");
+        if (!goodLen) feedback.push("60초 답변에서 침묵이 길면 감점이 큽니다. 6단 공식(결론-이유1+경험-이유2+보도자료)으로 85단어 이상 채워 보세요.");
+        if (score >= 4.0) feedback.push("입장·이유·구체적 예시·분량이 모두 우수한 고득점(AL/IH) 구조입니다!");
+      }
+
+      const est = ratioToEtsLevel(score / maxScore);
+      return {
+        mode: "local",
+        score,
+        maxScore,
+        estimatedLevel: `${est.level} (약 ${est.approxScore}점 수준)`,
+        checklist,
+        feedback,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    async function evaluateWithGemini(q, rawText) {
+      const cfg = loadAiConfig();
+      if (!cfg.apiKey) {
+        openAiSettingsModal("AI 정밀 채점을 사용하려면 Gemini API 키를 먼저 입력해 주세요.");
+        return;
+      }
+      const text = (rawText || "").trim();
+      if (tokenizeWords(text).length < 3) {
+        alert("먼저 마이크로 답변을 녹음하거나 텍스트 칸에 답변을 입력해 주세요.");
+        return;
+      }
+
+      const maxScore = q.partId === 5 ? 5 : 3;
+      el.btnAiScore.disabled = true;
+      el.btnAiScore.textContent = "⏳ AI 채점 중...";
+
+      const prompt = `You are an official ETS TOEIC Speaking rater. Evaluate the test-taker's spoken response strictly in JSON format (no markdown fences).
+Part: Part ${q.partId} (${q.qNum}: ${q.title})
+Max Score: ${maxScore}
+Question / Task: ${q.passage || q.questionText || q.sceneCaption}
+Reference Model Answer: ${q.modelAnswer}
+Test-Taker Transcript: ${text}
+
+Return ONLY valid JSON with this exact schema:
+{
+  "score": number (0 to ${maxScore}, 0.5 increments),
+  "maxScore": ${maxScore},
+  "estimatedLevel": "AL | IH | IM3 | IM2 | IM1 | IL",
+  "strengths": ["Korean bullet 1", "Korean bullet 2"],
+  "improvements": ["Korean bullet 1 (specific grammar/vocab/content tip)", "Korean bullet 2"],
+  "correctedAnswer": "Polished natural English version of the test-taker's own answer"
+}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`API 오류 (${res.status}): ${errText.slice(0, 140)}`);
+        }
+        const data = await res.json();
+        const rawOut = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = rawOut.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(cleaned);
+
+        const result = {
+          mode: "ai",
+          score: Math.min(maxScore, Math.max(0, Number(parsed.score) || 0)),
+          maxScore,
+          estimatedLevel: parsed.estimatedLevel || ratioToEtsLevel((Number(parsed.score) || 0) / maxScore).level,
+          strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
+          improvements: Array.isArray(parsed.improvements) ? parsed.improvements : [],
+          correctedAnswer: parsed.correctedAnswer || "",
+          updatedAt: new Date().toISOString()
+        };
+
+        state.progress.scores[q.id] = result;
+        state.progress.transcripts[q.id] = text;
+        markCurrentDone(true);
+        renderScoreResult(result);
+      } catch (err) {
+        el.scoreResultBox.classList.add("open");
+        el.scoreResultBox.innerHTML = `<div style="color:var(--danger);font-size:0.88rem;font-weight:700;">AI 채점 실패: ${escapeHtml(err.message)}</div><div style="font-size:0.82rem;color:var(--text-subtle);margin-top:4px;">API 키나 네트워크를 확인하거나 「즉시 자동 채점 (무료)」을 이용해 주세요.</div>`;
+      } finally {
+        el.btnAiScore.disabled = false;
+        el.btnAiScore.textContent = "✨ AI 정밀 채점 (Gemini)";
+      }
+    }
+
+    function renderScoreResult(res) {
+      el.scoreResultBox.classList.add("open");
+      const modeTag = res.mode === "ai" ? "✨ Gemini AI 정밀 채점" : "📊 즉시 자동 채점 (규칙 기반)";
+      let html = `
+        <div class="score-head">
+          <div>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-subtle);margin-bottom:2px;">${modeTag}</div>
+            <div class="score-big">${res.score} / ${res.maxScore} 점</div>
+          </div>
+          <span class="level-pill">예상 ${escapeHtml(res.estimatedLevel)}</span>
+        </div>
+      `;
+
+      if (res.checklist && res.checklist.length) {
+        html += `<div class="score-checklist">` +
+          res.checklist.map(c => `<div class="check-item ${c.ok ? "ok" : "warn"}">${escapeHtml(c.label)}</div>`).join("") +
+          `</div>`;
+      }
+
+      if (res.strengths && res.strengths.length) {
+        html += `<strong style="font-size:0.85rem;color:var(--success);display:block;margin-bottom:4px;">👍 잘한 점</strong><ul class="tips-list" style="margin-bottom:8px;">` +
+          res.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join("") + `</ul>`;
+      }
+
+      const tipsArr = res.improvements || res.feedback || [];
+      if (tipsArr.length) {
+        html += `<strong style="font-size:0.85rem;color:var(--text);display:block;margin-bottom:4px;">📌 보완 피드백</strong><ul class="tips-list">` +
+          tipsArr.map(t => `<li>${escapeHtml(t)}</li>`).join("") + `</ul>`;
+      }
+
+      if (res.correctedAnswer) {
+        html += `<div class="ai-correction-box"><strong>✍️ 내 답변 교정안:</strong>\n${escapeHtml(res.correctedAnswer)}</div>`;
+      }
+
+      el.scoreResultBox.innerHTML = html;
+    }
+
+    function openAiSettingsModal(noticeMsg = "") {
+      const cfg = loadAiConfig();
+      el.geminiKeyInput.value = cfg.apiKey;
+      el.geminiModelSelect.value = cfg.model;
+      el.aiKeyStatusMsg.style.color = noticeMsg ? "var(--warning)" : "var(--success)";
+      el.aiKeyStatusMsg.textContent = noticeMsg || (cfg.apiKey ? "현재 Gemini API 키가 저장되어 있습니다." : "");
+      el.aiSettingsModal.classList.add("open");
     }
 
     function escapeHtml(str) {
@@ -3017,9 +3512,54 @@
       if (e.target === el.templatesModal) el.templatesModal.classList.remove("open");
     });
 
+    el.btnOpenAiSettings.addEventListener("click", () => openAiSettingsModal());
+    el.btnCloseAiSettings.addEventListener("click", () => el.aiSettingsModal.classList.remove("open"));
+    el.aiSettingsModal.addEventListener("click", (e) => {
+      if (e.target === el.aiSettingsModal) el.aiSettingsModal.classList.remove("open");
+    });
+    el.btnSaveAiKey.addEventListener("click", () => {
+      const apiKey = el.geminiKeyInput.value.trim();
+      const model = el.geminiModelSelect.value;
+      saveAiConfig({ apiKey, model });
+      el.aiKeyStatusMsg.style.color = "var(--success)";
+      el.aiKeyStatusMsg.textContent = apiKey ? "✓ 브라우저에 안전하게 저장되었습니다!" : "키가 비어 있어 저장이 해제되었습니다.";
+    });
+    el.btnClearAiKey.addEventListener("click", () => {
+      el.geminiKeyInput.value = "";
+      saveAiConfig({ apiKey: "", model: el.geminiModelSelect.value });
+      el.aiKeyStatusMsg.style.color = "var(--text-muted)";
+      el.aiKeyStatusMsg.textContent = "저장된 API 키를 삭제했습니다.";
+    });
+
+    el.transcriptInput.addEventListener("input", () => {
+      state.finalTranscript = el.transcriptInput.value;
+      const words = state.finalTranscript.trim() ? state.finalTranscript.trim().split(/\s+/).filter(Boolean).length : 0;
+      el.wordCountBadge.textContent = `${words} words`;
+      const q = getCurrentQuestion();
+      state.progress.transcripts[q.id] = state.finalTranscript;
+      saveProgress();
+    });
+
+    el.btnLocalScore.addEventListener("click", () => {
+      const q = getCurrentQuestion();
+      const text = el.transcriptInput.value;
+      const result = evaluateLocalScore(q, text);
+      if (result.score > 0) {
+        state.progress.scores[q.id] = result;
+        state.progress.transcripts[q.id] = text.trim();
+        markCurrentDone(true);
+      }
+      renderScoreResult(result);
+    });
+
+    el.btnAiScore.addEventListener("click", () => {
+      const q = getCurrentQuestion();
+      evaluateWithGemini(q, el.transcriptInput.value);
+    });
+
     el.btnResetProgress.addEventListener("click", () => {
-      if (!confirm("완료 문항과 녹음 횟수, 메모 기록을 모두 초기화할까요?")) return;
-      state.progress = { completedIds: [], totalRecordings: 0, lastPracticeAt: null, transcripts: {}, notes: {} };
+      if (!confirm("완료 문항과 채점 점수, 메모 기록을 모두 초기화할까요?")) return;
+      state.progress = { completedIds: [], totalRecordings: 0, lastPracticeAt: null, transcripts: {}, notes: {}, scores: {} };
       saveProgress();
       renderHome();
     });
