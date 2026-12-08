@@ -1,4 +1,4 @@
-const CACHE_NAME = "toeic-speaking-pwa-v2";
+const CACHE_NAME = "toeic-speaking-pwa-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

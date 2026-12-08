@@ -786,6 +786,51 @@
       padding: 8px 0;
     }
 
+    .mic-mode-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mic-mode-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .mic-mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .stt-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .stt-badge.live {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .stt-badge.warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: #fde68a;
+    }
+
     .mic-btn {
       width: 78px;
       height: 78px;
@@ -1266,8 +1311,12 @@
       <!-- Microphone Input Panel -->
       <div class="mic-panel">
         <div class="mic-center">
+          <div class="mic-mode-toggle" role="group" aria-label="마이크 입력 모드 선택">
+            <button type="button" class="mic-mode-btn active" id="btnModeBoth">🎙️ 녹음 + 텍스트</button>
+            <button type="button" class="mic-mode-btn" id="btnModeSttOnly">🗣️ 실시간 텍스트 전용</button>
+          </div>
           <button class="mic-btn" id="btnMic" type="button" aria-label="마이크 녹음 시작 또는 중지">🎤</button>
-          <div class="mic-status" id="micStatus">마이크 버튼을 눌러 답변을 녹음하세요</div>
+          <div class="mic-status" id="micStatus">마이크 버튼을 눌러 답변을 시작하세요</div>
           <div class="level-meter" aria-hidden="true">
             <div class="level-fill" id="levelFill"></div>
           </div>
@@ -1275,9 +1324,12 @@
           <div class="transcript-box">
             <div class="transcript-label">
               <span>내 답변 텍스트 (실시간 영어 STT · 직접 수정 가능)</span>
-              <span id="wordCountBadge">0 words</span>
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span class="stt-badge" id="sttStatusBadge">대기</span>
+                <span id="wordCountBadge">0 words</span>
+              </span>
             </div>
-            <textarea id="transcriptInput" class="transcript-textarea" placeholder="마이크로 말하면 여기에 영어로 자동 입력됩니다. (모바일에서 음성 인식이 안 될 경우 직접 입력 후 채점할 수도 있습니다.)"></textarea>
+            <textarea id="transcriptInput" class="transcript-textarea" placeholder="마이크로 영어를 말하면 실시간으로 입력됩니다. 모바일에서 '녹음 + 텍스트' 시 텍스트가 안 뜨면 위에서 '실시간 텍스트 전용'으로 전환하거나, 녹음 후 'AI 정밀 채점'을 누르면 음성을 직접 받아쓰고 채점합니다."></textarea>
             <div id="transcriptInterim" class="transcript-interim" style="font-size:0.84rem;margin-top:4px;"></div>
           </div>
 
@@ -2466,16 +2518,20 @@
       paused: false,
 
       // Recording & STT
+      micMode: "both", // "both" | "sttOnly"
       isRecording: false,
       mediaRecorder: null,
       mediaStream: null,
       audioChunks: [],
+      lastAudioBlob: null,
+      lastAudioMime: "audio/webm",
       audioUrl: null,
       audioCtx: null,
       analyser: null,
       meterRaf: null,
       recognition: null,
-      finalTranscript: ""
+      finalTranscript: "",
+      interimTranscript: ""
     };
 
     // =========================================================
@@ -2523,11 +2579,14 @@
       btnToggleBeep: document.getElementById("btnToggleBeep"),
 
       questionCard: document.getElementById("questionCard"),
+      btnModeBoth: document.getElementById("btnModeBoth"),
+      btnModeSttOnly: document.getElementById("btnModeSttOnly"),
       btnMic: document.getElementById("btnMic"),
       micStatus: document.getElementById("micStatus"),
       levelFill: document.getElementById("levelFill"),
       transcriptInput: document.getElementById("transcriptInput"),
       transcriptInterim: document.getElementById("transcriptInterim"),
+      sttStatusBadge: document.getElementById("sttStatusBadge"),
       wordCountBadge: document.getElementById("wordCountBadge"),
       btnLocalScore: document.getElementById("btnLocalScore"),
       btnAiScore: document.getElementById("btnAiScore"),
@@ -3008,12 +3067,32 @@
     // =========================================================
     // 8. MICROPHONE RECORDING + REALTIME STT
     // =========================================================
+    function setSttBadge(text, type = "") {
+      if (!el.sttStatusBadge) return;
+      el.sttStatusBadge.textContent = text;
+      el.sttStatusBadge.className = "stt-badge" + (type ? " " + type : "");
+    }
+
     function updateTranscriptUI(finalText, interimText) {
-      const combined = (finalText + " " + interimText).trim();
+      state.interimTranscript = interimText || "";
+      const combined = (finalText + (interimText ? " " + interimText : "")).trim();
       const words = combined ? combined.split(/\s+/).filter(Boolean).length : 0;
       el.wordCountBadge.textContent = `${words} words`;
-      el.transcriptInput.value = finalText;
-      el.transcriptInterim.textContent = interimText ? `인식 중: ${interimText}` : "";
+      el.transcriptInput.value = combined;
+      el.transcriptInterim.textContent = interimText ? `🎤 실시간 인식 중...` : "";
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = String(reader.result || "");
+          const idx = result.indexOf(",");
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
     }
 
     // =========================================================
@@ -3188,39 +3267,48 @@
         return;
       }
       const text = (rawText || "").trim();
-      if (tokenizeWords(text).length < 3) {
+      const hasAudio = Boolean(state.lastAudioBlob && state.lastAudioBlob.size > 0);
+      if (!hasAudio && tokenizeWords(text).length < 3) {
         alert("먼저 마이크로 답변을 녹음하거나 텍스트 칸에 답변을 입력해 주세요.");
         return;
       }
 
       const maxScore = q.partId === 5 ? 5 : 3;
       el.btnAiScore.disabled = true;
-      el.btnAiScore.textContent = "⏳ AI 채점 중...";
+      el.btnAiScore.textContent = hasAudio ? "⏳ 음성 분석 & AI 채점 중..." : "⏳ AI 채점 중...";
 
       const prompt = `You are an official ETS TOEIC Speaking rater. Evaluate the test-taker's spoken response strictly in JSON format (no markdown fences).
 Part: Part ${q.partId} (${q.qNum}: ${q.title})
 Max Score: ${maxScore}
 Question / Task: ${q.passage || q.questionText || q.sceneCaption}
 Reference Model Answer: ${q.modelAnswer}
-Test-Taker Transcript: ${text}
+${hasAudio ? "The test-taker's actual audio recording is attached. Transcribe it accurately into English first, and evaluate pronunciation, intonation, fluency, grammar, vocabulary, and content." : `Test-Taker Transcript: ${text}`}
 
 Return ONLY valid JSON with this exact schema:
 {
+  "transcript": "Exact English transcript of what the test-taker said",
   "score": number (0 to ${maxScore}, 0.5 increments),
   "maxScore": ${maxScore},
   "estimatedLevel": "AL | IH | IM3 | IM2 | IM1 | IL",
   "strengths": ["Korean bullet 1", "Korean bullet 2"],
-  "improvements": ["Korean bullet 1 (specific grammar/vocab/content tip)", "Korean bullet 2"],
+  "improvements": ["Korean bullet 1 (specific pronunciation/grammar/vocab/content tip)", "Korean bullet 2"],
   "correctedAnswer": "Polished natural English version of the test-taker's own answer"
 }`;
 
       try {
+        const parts = [{ text: prompt }];
+        if (hasAudio) {
+          const base64Audio = await blobToBase64(state.lastAudioBlob);
+          const cleanMime = (state.lastAudioMime || "audio/webm").split(";")[0];
+          parts.push({ inlineData: { mimeType: cleanMime, data: base64Audio } });
+        }
+
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
+            contents: [{ parts }],
             generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
           })
         });
@@ -3232,6 +3320,14 @@ Return ONLY valid JSON with this exact schema:
         const rawOut = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const cleaned = rawOut.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
         const parsed = JSON.parse(cleaned);
+
+        const finalTxt = (parsed.transcript || text || "").trim();
+        if (finalTxt) {
+          state.finalTranscript = finalTxt;
+          updateTranscriptUI(finalTxt, "");
+          state.progress.transcripts[q.id] = finalTxt;
+          setSttBadge(hasAudio ? "AI 음성 받아쓰기 완료" : "텍스트 채점 완료", "live");
+        }
 
         const result = {
           mode: "ai",
@@ -3245,7 +3341,6 @@ Return ONLY valid JSON with this exact schema:
         };
 
         state.progress.scores[q.id] = result;
-        state.progress.transcripts[q.id] = text;
         markCurrentDone(true);
         renderScoreResult(result);
       } catch (err) {
@@ -3315,6 +3410,7 @@ Return ONLY valid JSON with this exact schema:
         URL.revokeObjectURL(state.audioUrl);
         state.audioUrl = null;
       }
+      state.lastAudioBlob = null;
       el.audioPlayback.removeAttribute("src");
       el.playbackRow.style.display = "none";
     }
@@ -3337,8 +3433,29 @@ Return ONLY valid JSON with this exact schema:
 
     async function startRecording() {
       stopTTS();
+      state.finalTranscript = "";
+      state.interimTranscript = "";
+      updateTranscriptUI("", "");
+
+      // Mode B: Realtime STT only (avoids mobile OS mic lock between MediaRecorder & SpeechRecognition)
+      if (state.micMode === "sttOnly") {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          setSttBadge("브라우저 STT 미지원", "warn");
+          el.micStatus.textContent = "이 브라우저는 실시간 음성 인식을 지원하지 않습니다. '녹음 + 텍스트' 모드로 녹음 후 AI 정밀 채점을 이용해 주세요.";
+          return;
+        }
+        state.isRecording = true;
+        el.btnMic.classList.add("recording");
+        el.btnMic.textContent = "⏹";
+        el.micStatus.textContent = "실시간 영어 음성 인식 중... (버튼을 누르면 중지)";
+        startSpeechRecognition();
+        return;
+      }
+
+      // Mode A: Audio recording + realtime STT
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        el.micStatus.textContent = "이 브라우저/환경에서는 마이크 접근이 제한되어 있습니다. (HTTPS 또는 localhost 권장)";
+        el.micStatus.textContent = "이 브라우저/환경에서는 마이크 접근이 제한되어 있습니다. (HTTPS 권장)";
         return;
       }
 
@@ -3346,8 +3463,6 @@ Return ONLY valid JSON with this exact schema:
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         state.mediaStream = stream;
         state.audioChunks = [];
-        state.finalTranscript = "";
-        updateTranscriptUI("", "");
 
         const mimeType = getSupportedMimeType();
         const options = mimeType ? { mimeType } : undefined;
@@ -3361,12 +3476,15 @@ Return ONLY valid JSON with this exact schema:
         };
 
         recorder.onstop = () => {
-          const blob = new Blob(state.audioChunks, { type: mimeType || "audio/webm" });
+          const finalMime = mimeType || "audio/webm";
+          const blob = new Blob(state.audioChunks, { type: finalMime });
           clearPlaybackUI();
+          state.lastAudioBlob = blob;
+          state.lastAudioMime = finalMime;
           state.audioUrl = URL.createObjectURL(blob);
           el.audioPlayback.src = state.audioUrl;
           const q = getCurrentQuestion();
-          const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+          const ext = finalMime.includes("mp4") ? "m4a" : "webm";
           el.btnDownloadAudio.href = state.audioUrl;
           el.btnDownloadAudio.download = `toeic-speaking-${q.qNum}.${ext}`;
           el.playbackRow.style.display = "flex";
@@ -3397,10 +3515,33 @@ Return ONLY valid JSON with this exact schema:
       state.isRecording = false;
       el.btnMic.classList.remove("recording");
       el.btnMic.textContent = "🎤";
-      el.micStatus.textContent = "녹음이 완료되었습니다. 아래에서 다시 듣거나 모범 답안을 확인하세요.";
+
+      // Flush any pending interim text so nothing is lost on stop
+      if (state.interimTranscript.trim()) {
+        state.finalTranscript = (state.finalTranscript + " " + state.interimTranscript).trim();
+        state.interimTranscript = "";
+      }
+      updateTranscriptUI(state.finalTranscript, "");
+
+      const q = getCurrentQuestion();
+      if (q && state.finalTranscript.trim()) {
+        state.progress.transcripts[q.id] = state.finalTranscript.trim();
+        saveProgress();
+      }
 
       stopSpeechRecognition();
       stopLevelMeter();
+
+      if (state.micMode === "sttOnly") {
+        setSttBadge(state.finalTranscript.trim() ? "인식 완료" : "대기", state.finalTranscript.trim() ? "live" : "");
+        el.micStatus.textContent = state.finalTranscript.trim()
+          ? "음성 인식이 완료되었습니다. 아래 버튼으로 바로 채점해 보세요."
+          : "인식된 텍스트가 없습니다. 마이크 가까이에서 영어로 말해 보세요.";
+        if (state.finalTranscript.trim()) markCurrentDone(true);
+        return;
+      }
+
+      el.micStatus.textContent = "녹음이 완료되었습니다. 아래에서 다시 듣거나 채점·모범 답안을 확인하세요.";
 
       if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
         try { state.mediaRecorder.stop(); } catch (e) {}
@@ -3454,12 +3595,20 @@ Return ONLY valid JSON with this exact schema:
 
     function startSpeechRecognition() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
+      if (!SpeechRec) {
+        setSttBadge("STT 미지원 (녹음 후 AI 채점 가능)", "warn");
+        return;
+      }
       try {
         const rec = new SpeechRec();
         rec.lang = "en-US";
         rec.continuous = true;
         rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          setSttBadge("실시간 인식 중", "live");
+        };
 
         rec.onresult = (event) => {
           let interim = "";
@@ -3474,16 +3623,31 @@ Return ONLY valid JSON with this exact schema:
           updateTranscriptUI(state.finalTranscript, interim);
         };
 
-        rec.onerror = () => {};
+        rec.onerror = (ev) => {
+          const code = ev.error || "error";
+          if (code === "no-speech") return;
+          if (code === "audio-capture" || code === "aborted") {
+            setSttBadge("모바일 마이크 충돌 → '실시간 텍스트 전용' 또는 AI 음성채점 이용", "warn");
+          } else if (code === "not-allowed" || code === "service-not-allowed") {
+            setSttBadge("STT 권한 차단됨", "warn");
+          } else {
+            setSttBadge(`STT 오류 (${code})`, "warn");
+          }
+        };
+
         rec.onend = () => {
           if (state.isRecording) {
             try { rec.start(); } catch (e) {}
+          } else {
+            setSttBadge(state.finalTranscript.trim() ? "인식 완료" : "대기", state.finalTranscript.trim() ? "live" : "");
           }
         };
 
         state.recognition = rec;
         rec.start();
-      } catch (e) {}
+      } catch (e) {
+        setSttBadge("STT 시작 실패", "warn");
+      }
     }
 
     function stopSpeechRecognition() {
@@ -3586,6 +3750,19 @@ Return ONLY valid JSON with this exact schema:
       state.beepEnabled = !state.beepEnabled;
       el.btnToggleBeep.textContent = state.beepEnabled ? "🔊 효과음" : "🔇 무음";
     });
+
+    function setMicMode(mode) {
+      if (state.isRecording) stopRecording();
+      state.micMode = mode;
+      el.btnModeBoth.classList.toggle("active", mode === "both");
+      el.btnModeSttOnly.classList.toggle("active", mode === "sttOnly");
+      el.micStatus.textContent = mode === "sttOnly"
+        ? "실시간 텍스트 전용 모드: 마이크를 눌러 영어로 말하세요"
+        : "녹음 + 텍스트 모드: 마이크를 눌러 답변을 녹음하세요";
+    }
+
+    el.btnModeBoth.addEventListener("click", () => setMicMode("both"));
+    el.btnModeSttOnly.addEventListener("click", () => setMicMode("sttOnly"));
 
     el.btnMic.addEventListener("click", () => {
       if (state.isRecording) {
