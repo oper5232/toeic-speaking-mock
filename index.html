@@ -673,10 +673,12 @@
       margin-bottom: 10px;
     }
 
-    .scene-frame svg {
+    .scene-frame svg,
+    .scene-frame img {
       display: block;
       width: 100%;
       height: auto;
+      object-fit: cover;
     }
 
     .scene-caption {
@@ -1296,6 +1298,15 @@
         weight: "문항당 5점 ★"
       }
     ];
+
+    const SCENE_IMAGES = {
+      stairs_students: "images/p2_s1_q3_stairs.jpg",
+      construction_site: "images/p2_s1_q4_construction.jpg",
+      library_study: "images/p2_s2_q3_library.jpg",
+      park_picnic: "images/p2_s2_q4_park.jpg",
+      office_meeting: "images/p2_s3_q3_office.jpg",
+      seminar_room: "images/p2_s3_q4_seminar.jpg"
+    };
 
     const SVG_SCENES = {
       stairs_students: `
@@ -2572,9 +2583,13 @@
         `;
       }
 
-      if (q.sceneKey && SVG_SCENES[q.sceneKey]) {
+      if (q.sceneKey && (SCENE_IMAGES[q.sceneKey] || SVG_SCENES[q.sceneKey])) {
+        const imgUrl = SCENE_IMAGES[q.sceneKey];
+        const mediaHtml = imgUrl
+          ? `<img src="${imgUrl}" alt="${escapeHtml(q.title)}" loading="eager" />`
+          : SVG_SCENES[q.sceneKey];
         bodyHtml += `
-          <div class="scene-frame">${SVG_SCENES[q.sceneKey]}</div>
+          <div class="scene-frame">${mediaHtml}</div>
           <div class="scene-caption">${q.sceneCaption || ""}</div>
         `;
       }
