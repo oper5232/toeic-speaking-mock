@@ -1172,6 +1172,125 @@
       color: var(--primary-dark);
     }
 
+    /* Magic Sentences Library */
+    .magic-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .magic-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .magic-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .magic-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .magic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .magic-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .magic-item.memorized {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+    }
+
+    .magic-cat-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .magic-en {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+      line-height: 1.45;
+    }
+
+    .magic-en.blind {
+      color: transparent;
+      background: #cbd5e1;
+      border-radius: 5px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .magic-en.blind.revealed {
+      color: var(--text);
+      background: transparent;
+    }
+
+    .magic-ko {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .magic-item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+
+    .icon-mini-btn.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
     /* Responsive */
     @media (max-width: 720px) {
       .stats-grid {
@@ -1211,7 +1330,7 @@
       <div class="topbar-actions">
         <button class="btn btn-primary btn-sm" id="btnInstallApp" type="button" style="display:none;">📲 앱 설치</button>
         <button class="btn btn-secondary btn-sm" id="btnOpenAiSettings" type="button">⚙️ AI 채점</button>
-        <button class="btn btn-accent btn-sm" id="btnOpenTemplates" type="button">만능 템플릿</button>
+        <button class="btn btn-accent btn-sm" id="btnOpenTemplates" type="button">📚 만능문장</button>
         <button class="btn btn-secondary btn-sm" id="btnBackHome" type="button" style="display:none;">홈으로</button>
       </div>
     </div>
@@ -1277,6 +1396,14 @@
           <span style="font-size:0.86rem;color:var(--text-muted);">선택한 회차의 Part 1부터 Part 5까지 실제 시험 순서대로 한 번에 연습합니다.</span>
         </div>
         <button class="btn btn-primary" id="btnStartFullMock" type="button">전체 모의테스트 시작</button>
+      </div>
+
+      <div class="mock-banner" style="border-color:#ddd6fe;margin-top:12px;">
+        <div>
+          <strong style="font-size:1.02rem;display:block;margin-bottom:2px;">📚 시계토끼제니쌤 토스 만능문장 모음집</strong>
+          <span id="homeMagicStat" style="font-size:0.86rem;color:var(--text-muted);">Part 2~5 핵심 만능문장 · 원어민 발음 듣기 · 영어 가리기 암기 테스트</span>
+        </div>
+        <button class="btn btn-accent" id="btnOpenMagicFromHome" type="button">만능문장 열기</button>
       </div>
     </section>
 
@@ -1427,44 +1554,25 @@
     </div>
   </div>
 
-  <!-- TEMPLATES MODAL -->
+  <!-- TEMPLATES / MAGIC SENTENCES MODAL -->
   <div class="modal-backdrop" id="templatesModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:780px;">
       <div class="modal-head">
-        <h3 id="modalTitle" style="margin:0;font-size:1.1rem;">파트별 만능 템플릿 요약 (노트북 핵심 정리)</h3>
+        <div>
+          <h3 id="modalTitle" style="margin:0;font-size:1.1rem;">📚 시계토끼제니쌤 토스 만능문장</h3>
+          <div id="magicProgressLabel" style="font-size:0.8rem;color:var(--text-subtle);margin-top:2px;">암기 완료: 0 / 0 문장</div>
+        </div>
         <button class="btn btn-secondary btn-sm" id="btnCloseTemplates" type="button">닫기</button>
       </div>
-      <div class="template-block">
-        <h4>Part 1 · 지문 읽기 (Q1~Q2 | 준비 45초 · 답변 45초 · 3점)</h4>
-        <div>• 채점 기준: <strong>발음(R/L/F/V/th/PH) · 강세 · 억양</strong></div>
-        <div>• 고유명사·숫자·시간·부정어(not/don't)·강조어(Also/Please/Only) 높여 읽기</div>
-        <div>• 나열식(A, B, and C): 올리고 → 올리고 → 내리고 / 시간이 남아도 2번 읽지 않기</div>
+
+      <div class="magic-toolbar">
+        <input id="magicSearchInput" type="search" class="input-field" style="flex:1;min-width:180px;" placeholder="영어·한글 키워드 검색 (예: stress, 효율, 취소, table)" />
+        <button class="btn btn-secondary btn-sm" id="btnToggleBlind" type="button">🙈 영어 가리기</button>
+        <button class="btn btn-secondary btn-sm" id="btnToggleUnmemo" type="button">미암기만</button>
       </div>
-      <div class="template-block">
-        <h4>Part 2 · 사진 묘사 (Q3~Q4 | 준비 45초 · 답변 30초 · 3점)</h4>
-        <div>1. 장소: <code>This picture was taken at/in ~</code></div>
-        <div>2. 중심 인물(현재진행형): <code>In the middle / foreground, there is ~ing</code></div>
-        <div>3. 위치·배경: <code>On the left/right ~, while ~ / In the background, there are ~</code></div>
-        <div>4. 분위기 마무리: <code>Overall, it seems like ~ / They look friendly and focused.</code></div>
-      </div>
-      <div class="template-block">
-        <h4>Part 3 · 듣고 질문 답하기 (Q5~Q7 | 준비 3초 · 답변 15/15/30초 · 3점)</h4>
-        <div>• <strong>Q5·Q6(15초)</strong>: 질문 카피(you→I)로 직답 + 이유 1줄 (<code>It's very useful and convenient.</code>)</div>
-        <div>• <strong>Q7(30초)</strong>: 결론 → <code>First, ~</code> + 예시 → <code>Second, ~</code> + 예시 → <code>Therefore, ~</code></div>
-      </div>
-      <div class="template-block">
-        <h4>Part 4 · 제공된 정보로 답하기 (Q8~Q10 | 표 45초 + 문항 3초 · 15/15/30초 · 3점)</h4>
-        <div>• 일정: <code>It will be held on [날짜] at [장소].</code> / <code>You will depart from ~ at [시각] on [항공편].</code></div>
-        <div>• 취소 정정(Q9): <code>No, actually, there was supposed to be ~, but it has been canceled.</code></div>
-        <div>• 다수 항목(Q10): <code>First, at [시각], there is ~. Next, at [시각], there is ~.</code></div>
-      </div>
-      <div class="template-block">
-        <h4>Part 5 · 의견 제시하기 (Q11 | 준비 45초 · 답변 60초 · 유일한 5점 배점!)</h4>
-        <div>1. 서론: <code>I agree (or disagree) with the statement. Let me explain why I think this way.</code></div>
-        <div>2. 이유 1 + 경험: <code>Most of all, ~. From my experience, ~ (과거 시제!)</code></div>
-        <div>3. 이유 2 + 보도자료: <code>On top of that, ~. According to a recent news report, the majority of office workers in Korea said that ~.</code></div>
-        <div>4. 결론: <code>Therefore, I agree with the statement.</code></div>
-      </div>
+
+      <div class="magic-chips" id="magicCategoryChips"></div>
+      <div class="magic-list" id="magicSentenceList"></div>
     </div>
   </div>
 
@@ -2457,6 +2565,189 @@
     ];
 
     // =========================================================
+    // 1B. 시계토끼제니쌤 토스 만능문장 데이터 (NotebookLM 추출)
+    // =========================================================
+    const MAGIC_CATEGORIES = [
+      { id: "all", label: "전체" },
+      { id: "p2", label: "Part 2 사진" },
+      { id: "p34", label: "Part 3·4 템플릿" },
+      { id: "work", label: "직장/업무" },
+      { id: "comm", label: "소통/관계" },
+      { id: "time", label: "시간/비용" },
+      { id: "tech", label: "기술/SNS" },
+      { id: "env", label: "환경" },
+      { id: "health", label: "건강/감정" },
+      { id: "study", label: "학습/성장" },
+      { id: "daily", label: "일상/편의" },
+      { id: "frame", label: "Part 5 공식" }
+    ];
+
+    const MAGIC_SENTENCES = [
+      // Part 2 사진 묘사
+      { id: "m_p2_1", cat: "p2", en: "This is a picture taken at an office / a park.", ko: "이 사진은 사무실 / 공원에서 찍힌 사진입니다." },
+      { id: "m_p2_2", cat: "p2", en: "This is a picture taken indoors / outdoors.", ko: "이 사진은 실내 / 실외에서 찍힌 사진입니다." },
+      { id: "m_p2_3", cat: "p2", en: "The first thing I can see from this picture is a woman sitting at a table.", ko: "이 사진에서 가장 먼저 볼 수 있는 것은 테이블 앞에 앉아 있는 여성입니다." },
+      { id: "m_p2_4", cat: "p2", en: "The first thing I can see from this picture is two people sitting at a table.", ko: "가장 먼저 볼 수 있는 것은 테이블 앞에 앉아 있는 두 사람입니다." },
+      { id: "m_p2_5", cat: "p2", en: "They are looking at each other and wearing suits.", ko: "그들은 서로를 바라보고 있고 정장을 입고 있습니다." },
+      { id: "m_p2_6", cat: "p2", en: "Most of them are wearing formal clothes, and some of them are wearing casual clothes.", ko: "대부분 정장을 입고 있고, 일부는 캐주얼을 입고 있습니다." },
+      { id: "m_p2_7", cat: "p2", en: "They are wearing uniforms and talking to each other.", ko: "그들은 유니폼을 입고 서로 이야기하고 있습니다." },
+      { id: "m_p2_8", cat: "p2", en: "In the foreground of the picture, I can see a lot of equipment.", ko: "사진의 전면(앞쪽)에는 많은 기구들을 볼 수 있습니다." },
+      { id: "m_p2_9", cat: "p2", en: "In the middle of the picture, there is a woman holding a smartphone.", ko: "사진의 중앙에는 스마트폰을 들고 있는 여성이 있습니다." },
+      { id: "m_p2_10", cat: "p2", en: "In the background of the picture, I can see many buildings and trees.", ko: "사진의 배경에는 많은 건물들과 나무들을 볼 수 있습니다." },
+      { id: "m_p2_11", cat: "p2", en: "On the left side of the picture, there is a man sitting in front of his laptop.", ko: "사진의 왼쪽 편에는 노트북 앞에 앉아 있는 남성이 있습니다." },
+      { id: "m_p2_12", cat: "p2", en: "On the right side of the picture, there is a large window.", ko: "사진의 오른쪽에는 큰 창문이 있습니다." },
+      { id: "m_p2_13", cat: "p2", en: "Next to her, there is another woman. Behind her, I can see two men standing.", ko: "그녀 옆에 또 다른 여성이 있고, 뒤에는 서 있는 두 남성이 보입니다." },
+      { id: "m_p2_14", cat: "p2", en: "There is a man taking a picture. / He is helping customers.", ko: "사진을 찍고 있는 남자가 있습니다. / 그는 고객들을 돕고 있습니다." },
+      { id: "m_p2_15", cat: "p2", en: "She is looking into a bag. / She is looking at a menu.", ko: "그녀는 가방 안을 들여다보고 있습니다. / 메뉴판을 보고 있습니다." },
+      { id: "m_p2_16", cat: "p2", en: "She is walking a dog. / He is looking at a product.", ko: "그녀는 강아지를 산책시키고 있습니다. / 그는 제품을 보고 있습니다." },
+      { id: "m_p2_17", cat: "p2", en: "They are crossing the street. / They are walking on the street.", ko: "그들은 길을 건너고 있습니다. / 길을 걸어가고 있습니다." },
+      { id: "m_p2_18", cat: "p2", en: "They are arranging items. / They are listening to the presenter.", ko: "그들은 물건을 정리하고 있습니다. / 발표자의 발표를 듣고 있습니다." },
+      { id: "m_p2_19", cat: "p2", en: "They are sitting on a bench. / They are performing.", ko: "그들은 벤치에 앉아 있습니다. / 공연을 하고 있습니다." },
+      { id: "m_p2_20", cat: "p2", en: "On the table, I can see a laptop and a smartphone.", ko: "테이블 위에는 노트북과 스마트폰을 볼 수 있습니다." },
+      { id: "m_p2_21", cat: "p2", en: "I can see many boxes stacked. / I can see a lot of cars parked.", ko: "많이 쌓여 있는 박스들 / 주차되어 있는 차들을 볼 수 있습니다." },
+      { id: "m_p2_22", cat: "p2", en: "I can see some clothes hanging on a rack. / a lot of clothes on display.", ko: "옷걸이에 걸려 있는 옷들 / 진열되어 있는 많은 옷들을 볼 수 있습니다." },
+      { id: "m_p2_23", cat: "p2", en: "I can see groceries on display. / many books on the bookshelves.", ko: "진열되어 있는 식료품들 / 책장에 많은 책들을 볼 수 있습니다." },
+      { id: "m_p2_24", cat: "p2", en: "There is a whiteboard / a street vendor / a streetlight.", ko: "화이트보드 / 노점상 / 가로등이 있습니다." },
+      { id: "m_p2_25", cat: "p2", en: "Overall, it seems like the woman is busy.", ko: "전반적으로 이 여성분은 바쁜 것처럼 보입니다. (1인 사진 마무리)" },
+
+      // Part 3·4 핵심 템플릿
+      { id: "m_p34_1", cat: "p34", en: "Yes, I have [p.p.] ~. It's very useful and convenient. And I really like that.", ko: "[Part 3 Q5~6] 경험 질문(Have you ever) 15초 즉답 공식" },
+      { id: "m_p34_2", cat: "p34", en: "I [과거동사] ~ yesterday / last weekend / two weeks ago.", ko: "[Part 3 Q5~6] 마지막 시점 질문(When was the last time) 고정 시점 공식" },
+      { id: "m_p34_3", cat: "p34", en: "I think [선택] is the most important factor.", ko: "[Part 3 Q7] 선택·중요도형 30초 서론 공식" },
+      { id: "m_p34_4", cat: "p34", en: "The other day, I ~. It was awesome.", ko: "[Part 3 Q7] 돌발 대처 과거 경험 추가 (시제 일치 주의)" },
+      { id: "m_p34_5", cat: "p34", en: "It will be held on [날짜] in [회의실/도시] / at [호텔/장소].", ko: "[Part 4 일정표] 그것은 [날짜]에 [장소]에서 개최될 것입니다." },
+      { id: "m_p34_6", cat: "p34", en: "It will start at [시간]. / It will finish at [시간].", ko: "[Part 4 일정표] 그것은 [시간]에 시작 / 종료할 것입니다. (will be start 금지)" },
+      { id: "m_p34_7", cat: "p34", en: "You will depart from [출발지] at [시간] on [항공편].", ko: "[Part 4 출장표] 당신은 [시간]에 [항공편]으로 [출발지]에서 출발합니다." },
+      { id: "m_p34_8", cat: "p34", en: "You will arrive in [도착지]. / You will take [교통편].", ko: "[Part 4 출장표] 당신은 [도착지]에 도착합니다. / [교통편]을 탑니다." },
+      { id: "m_p34_9", cat: "p34", en: "You will give a speech / a lecture / a presentation.", ko: "[Part 4 출장표] 당신은 연설 / 강의 / 발표를 할 것입니다." },
+      { id: "m_p34_10", cat: "p34", en: "No, actually, there was supposed to be a meeting, but it has been canceled.", ko: "[Part 4 Q9 정정] 원래 회의가 예정되어 있었으나 취소되었습니다." },
+      { id: "m_p34_11", cat: "p34", en: "She got a master's degree in [전공] from [학교] in [연도].", ko: "[Part 4 이력서] 그녀는 [연도]에 [학교]에서 [전공] 석사 학위를 받았습니다." },
+      { id: "m_p34_12", cat: "p34", en: "From [연도] to [연도], she worked at [회사] as [직책].", ko: "[Part 4 이력서] [연도]부터 [연도]까지 [회사]에서 [직책]으로 일했습니다." },
+      { id: "m_p34_13", cat: "p34", en: "From [연도] up to now, she has worked at [회사] as [직책].", ko: "[Part 4 이력서] [연도]부터 지금까지 [회사]에서 [직책]으로 일해 오고 있습니다." },
+      { id: "m_p34_14", cat: "p34", en: "From [시간] to [시간], there is an interview with [이름] from [회사], who is applying for [직책].", ko: "[Part 4 면접표] [시간]에 [회사] 출신 [직책] 지원자 [이름]과 면접이 있습니다." },
+      { id: "m_p34_15", cat: "p34", en: "It's free. / It's $20. / [강사명] will teach [과목].", ko: "[Part 4 수업표] 무료입니다 / 20달러입니다 / [강사명]이 [과목]을 지도합니다." },
+
+      // 1. 직장 / 업무 / 비즈니스
+      { id: "m_w_1", cat: "work", en: "Employees can work more efficiently and productively.", ko: "직원들은 더 효율적이고 생산적으로 일할 수 있다." },
+      { id: "m_w_2", cat: "work", en: "Employees can be more satisfied with their jobs.", ko: "직원들은 그들의 직장에 더 만족할 수 있다." },
+      { id: "m_w_3", cat: "work", en: "It can make a better work environment.", ko: "이것은 더 나은 업무 환경을 만든다." },
+      { id: "m_w_4", cat: "work", en: "They can't work efficiently.", ko: "그들은 효율적으로 일할 수 없다." },
+      { id: "m_w_5", cat: "work", en: "They might appear less professional.", ko: "그들은 프로페셔널하지 않게 보일 수 있다." },
+      { id: "m_w_6", cat: "work", en: "Everything is always changing and there is a lot of competition.", ko: "모든 것이 급변하고 경쟁이 치열하다." },
+      { id: "m_w_7", cat: "work", en: "They face a lot of challenges and difficulties.", ko: "그들은 많은 도전과 어려움을 직면하게 된다." },
+      { id: "m_w_8", cat: "work", en: "He is able to handle a variety of situations due to his creativity.", ko: "그는 창의성 덕택에 다양한 상황을 잘 처리할 수 있다." },
+      { id: "m_w_9", cat: "work", en: "They have a lot of experience.", ko: "그들은 많은 경험을 가지고 있다." },
+      { id: "m_w_10", cat: "work", en: "They can set their own schedule.", ko: "그들은 자신의 스케줄을 정할 수 있다." },
+      { id: "m_w_11", cat: "work", en: "They can have more freedom.", ko: "그들은 더 자유로울 수 있다." },
+      { id: "m_w_12", cat: "work", en: "They would not be distracted by others.", ko: "그들은 다른 사람들에게 방해받지 않을 것이다." },
+      { id: "m_w_13", cat: "work", en: "Customers will feel satisfied and remain loyal.", ko: "고객들은 만족할 것이고 고객 충성도를 유지할 것이다." },
+      { id: "m_w_14", cat: "work", en: "It will attract more customers.", ko: "이것은 더 많은 고객을 끌어들일 것이다." },
+      { id: "m_w_15", cat: "work", en: "The business will be more successful.", ko: "그 업체는 더 성공할 것이다." },
+      { id: "m_w_16", cat: "work", en: "I can get a high salary.", ko: "나는 높은 급여를 받을 수 있다." },
+
+      // 2. 소통 / 인간관계
+      { id: "m_c_1", cat: "comm", en: "They can communicate with others better.", ko: "그들은 다른 사람들과 더 잘 소통할 수 있다." },
+      { id: "m_c_2", cat: "comm", en: "It's more personal and builds a closer relationship.", ko: "이것은 더 개인적이고 밀접한 인간관계를 쌓을 수 있다." },
+      { id: "m_c_3", cat: "comm", en: "It causes less misunderstanding.", ko: "이것은 오해를 덜 불러일으킨다." },
+      { id: "m_c_4", cat: "comm", en: "I can get responses right away.", ko: "나는 즉각적인 답변을 받을 수 있다." },
+      { id: "m_c_5", cat: "comm", en: "I can understand the feeling of the speaker more accurately.", ko: "나는 말하는 사람의 감정을 더 정확하게 이해할 수 있다." },
+      { id: "m_c_6", cat: "comm", en: "They can make a friendly atmosphere.", ko: "그들은 친근하고 좋은 분위기를 만들 수 있다." },
+      { id: "m_c_7", cat: "comm", en: "They can be good team players and have good relationships with others.", ko: "그들은 좋은 팀 플레이어가 되어 다른 사람들과 좋은 관계를 맺을 수 있다." },
+      { id: "m_c_8", cat: "comm", en: "They can have a good reputation.", ko: "그들은 좋은 평판을 가질 수 있다." },
+      { id: "m_c_9", cat: "comm", en: "They can be very influential.", ko: "그들은 매우 영향력 있을 수 있다." },
+      { id: "m_c_10", cat: "comm", en: "They can motivate others.", ko: "그들은 다른 사람들을 동기 부여해 줄 수 있다." },
+      { id: "m_c_11", cat: "comm", en: "It feels more like a family.", ko: "더 가족처럼 느껴진다." },
+      { id: "m_c_12", cat: "comm", en: "I can meet new people and make friends.", ko: "나는 새로운 사람을 만나고 친구를 만들 수 있다." },
+      { id: "m_c_13", cat: "comm", en: "They can meet new people and expand their network.", ko: "그들은 새로운 사람을 만나고 인맥을 넓힐 수 있다." },
+      { id: "m_c_14", cat: "comm", en: "I think it's more fun to do things in a group.", ko: "나는 같이 하는 것이 더 재밌다고 생각한다." },
+      { id: "m_c_15", cat: "comm", en: "I can get a lot of useful information from my friends.", ko: "나는 친구들에게서 많은 유용한 정보를 얻을 수 있다." },
+      { id: "m_c_16", cat: "comm", en: "They can get information and share it with other people.", ko: "그들은 정보를 얻고 다른 사람과 공유할 수 있다." },
+
+      // 3. 시간 / 비용 / 경제
+      { id: "m_t_1", cat: "time", en: "It's faster so I can save time.", ko: "이것은 더 빨라서 시간을 절약할 수 있다." },
+      { id: "m_t_2", cat: "time", en: "It's cheaper so I can save money.", ko: "이것은 더 싸서 돈을 절약할 수 있다." },
+      { id: "m_t_3", cat: "time", en: "It's cheaper and faster.", ko: "이것은 더 싸고 더 빠르다." },
+      { id: "m_t_4", cat: "time", en: "The price is reasonable.", ko: "가격이 합리적이다(저렴하다)." },
+      { id: "m_t_5", cat: "time", en: "I'm a student so my budget is tight.", ko: "나는 학생이라 예산이 빠듯하다." },
+      { id: "m_t_6", cat: "time", en: "I can't afford to buy expensive things.", ko: "나는 비싼 것을 살 여유가 없다." },
+      { id: "m_t_7", cat: "time", en: "I don't want to waste too much money on that.", ko: "나는 그것에 지나치게 많은 돈을 쓰고 싶지 않다." },
+      { id: "m_t_8", cat: "time", en: "It's a waste of money.", ko: "이것은 돈 낭비다." },
+      { id: "m_t_9", cat: "time", en: "It's too expensive. / The cost of living is too high.", ko: "이것은 너무 비싸다. / 생활비가 너무 비싸다." },
+      { id: "m_t_10", cat: "time", en: "They can't make a living.", ko: "그들은 먹고 살기가 어렵다." },
+      { id: "m_t_11", cat: "time", en: "They can save money.", ko: "그들은 돈을 절약할 수 있다." },
+      { id: "m_t_12", cat: "time", en: "That's a good investment because it makes lives better.", ko: "삶을 더 낫게 만들어 주기 때문에 좋은 투자다." },
+      { id: "m_t_13", cat: "time", en: "I don't have much time.", ko: "나는 시간이 많이 없다." },
+      { id: "m_t_14", cat: "time", en: "I don't want to waste too much time on that. It's a waste of time.", ko: "그것에 시간을 낭비하기 싫다. 이것은 시간 낭비다." },
+      { id: "m_t_15", cat: "time", en: "I don't have to waste time waiting for other people.", ko: "다른 사람들을 기다리느라 시간을 낭비할 필요가 없다." },
+      { id: "m_t_16", cat: "time", en: "I can save time because I don't have to waste time going out.", ko: "밖에 나가느라 시간을 낭비할 필요가 없어 시간을 절약할 수 있다." },
+
+      // 4. 기술 / 인터넷 / SNS
+      { id: "m_tc_1", cat: "tech", en: "I can get a lot of useful information on the internet.", ko: "나는 인터넷에서 많은 유용한 정보를 얻을 수 있다." },
+      { id: "m_tc_2", cat: "tech", en: "They can get a lot of useful information on the internet.", ko: "그들은 인터넷에서 많은 유용한 정보를 얻을 수 있다." },
+      { id: "m_tc_3", cat: "tech", en: "I can get information anytime anywhere on my smartphone.", ko: "나는 언제 어디서나 스마트폰으로 정보를 얻을 수 있다." },
+      { id: "m_tc_4", cat: "tech", en: "They can do it anytime anywhere on their smartphones.", ko: "그들은 언제 어디서나 스마트폰으로 그것을 할 수 있다." },
+      { id: "m_tc_5", cat: "tech", en: "There is a lot of inaccurate information on the internet so it's not reliable.", ko: "인터넷에는 부정확한 정보가 많아서 믿을 만하지가 않다." },
+      { id: "m_tc_6", cat: "tech", en: "People frequently use social media so it will be very effective.", ko: "사람들은 SNS를 자주 이용해서 매우 효과적일 것이다." },
+
+      // 5. 환경
+      { id: "m_e_1", cat: "env", en: "It's good for the environment.", ko: "이것은 환경에 좋다." },
+      { id: "m_e_2", cat: "env", en: "Pollution is a serious issue these days.", ko: "환경 오염은 요즘 매우 심각한 문제다." },
+      { id: "m_e_3", cat: "env", en: "It can make a cleaner environment.", ko: "이것은 더 깨끗한 환경을 만들 수 있다." },
+      { id: "m_e_4", cat: "env", en: "We will be able to protect the environment.", ko: "우리는 환경을 보호할 수 있을 것이다." },
+
+      // 6. 스트레스 / 건강 / 감정
+      { id: "m_h_1", cat: "health", en: "It relieves my stress. I'm stressed out these days so I need this.", ko: "이것은 나의 스트레스를 풀어준다. 요즘 스트레스를 많이 받아서 이게 필요하다." },
+      { id: "m_h_2", cat: "health", en: "It relieves their stress and they can relax.", ko: "이것은 그들의 스트레스를 풀어주고 쉴 수 있게 해준다." },
+      { id: "m_h_3", cat: "health", en: "It is good for their physical health.", ko: "이것은 그들의 신체 건강에 좋다." },
+      { id: "m_h_4", cat: "health", en: "It is good for their mental health.", ko: "이것은 그들의 정신 건강에 좋다." },
+      { id: "m_h_5", cat: "health", en: "It's not good for their health.", ko: "이것은 그들의 건강에 좋지 않다." },
+      { id: "m_h_6", cat: "health", en: "It makes me happy so I can forget about my worries.", ko: "이것은 나를 행복하게 해주어 걱정 근심을 잊을 수 있다." },
+      { id: "m_h_7", cat: "health", en: "It makes me happy and I can have a great experience.", ko: "이것은 나를 행복하게 해주고 좋은 경험을 할 수 있다." },
+      { id: "m_h_8", cat: "health", en: "I feel more comfortable and I can focus better.", ko: "나는 더 편안함을 느끼고 더 잘 집중할 수 있다." },
+      { id: "m_h_9", cat: "health", en: "I feel more comfortable at home.", ko: "나는 집에서 더 편안함을 느낀다." },
+      { id: "m_h_10", cat: "health", en: "They feel more comfortable.", ko: "그들은 더 편안함을 느낀다." },
+      { id: "m_h_11", cat: "health", en: "It's more fun and entertaining so I don't get bored.", ko: "더 재밌고 즐거움을 주어서 지루해지지 않는다." },
+      { id: "m_h_12", cat: "health", en: "It's fun and entertaining.", ko: "이것은 재밌고 즐거움을 준다." },
+
+      // 7. 학습 / 경험 / 성장
+      { id: "m_s_1", cat: "study", en: "I'm a student and I'm so busy with my school work.", ko: "나는 학생이라 학업에 매우 바쁘다." },
+      { id: "m_s_2", cat: "study", en: "I can get a lot of useful information from books.", ko: "나는 책에서 많은 유용한 정보를 얻을 수 있다." },
+      { id: "m_s_3", cat: "study", en: "They can learn new things.", ko: "그들은 새로운 것을 배울 수 있다." },
+      { id: "m_s_4", cat: "study", en: "They can have a lot of experience and broaden their perspective.", ko: "그들은 많은 경험을 하고 견문을 넓힐 수 있다." },
+      { id: "m_s_5", cat: "study", en: "They can't make good decisions because they're not mature enough.", ko: "충분히 성숙하지 않아서 좋은 결정을 하지 못한다." },
+      { id: "m_s_6", cat: "study", en: "They will be distracted. / They can focus better.", ko: "그들은 집중을 못 하게 될 것이다. / 더 잘 집중할 수 있다." },
+      { id: "m_s_7", cat: "study", en: "It is very distracting for students so students can't focus on their studies.", ko: "학생들에게 집중을 분산시켜 공부에 집중할 수 없게 만든다." },
+      { id: "m_s_8", cat: "study", en: "They can't get good grades at school.", ko: "그들은 학교에서 좋은 성적을 받을 수 없다." },
+      { id: "m_s_9", cat: "study", en: "They will fall behind in class.", ko: "그들은 학업에서 뒤처질 것이다." },
+      { id: "m_s_10", cat: "study", en: "I like to try new things.", ko: "나는 새로운 것을 시도해 보는 것을 좋아한다." },
+
+      // 8. 일상 / 편의성 / 장소·제품
+      { id: "m_d_1", cat: "daily", en: "It's very useful and convenient.", ko: "이것은 매우 유용하고 편리하다." },
+      { id: "m_d_2", cat: "daily", en: "It's faster and convenient.", ko: "이것은 더 빠르고 편리하다." },
+      { id: "m_d_3", cat: "daily", en: "It's very helpful for me. / It's very necessary for me.", ko: "이것은 나에게 매우 도움이 된다 / 매우 필요하다." },
+      { id: "m_d_4", cat: "daily", en: "I frequently use it.", ko: "나는 그것을 자주 이용한다." },
+      { id: "m_d_5", cat: "daily", en: "It's my favorite thing to do.", ko: "이것은 내가 가장 좋아하는 일이다." },
+      { id: "m_d_6", cat: "daily", en: "It's part of my routine. / It's my habit.", ko: "이것은 내 일상의 일부다. / 내 습관이다." },
+      { id: "m_d_7", cat: "daily", en: "It has great facilities.", ko: "이것은 좋은 시설을 가지고 있다." },
+      { id: "m_d_8", cat: "daily", en: "It's a well-liked place so people love it.", ko: "이곳은 인기 있는 곳이라 사람들이 좋아한다." },
+      { id: "m_d_9", cat: "daily", en: "They provide a happy environment and a pleasant experience.", ko: "그들은 행복한 분위기와 기분 좋은 경험을 제공한다." },
+      { id: "m_d_10", cat: "daily", en: "It's more reliable and I can trust a product.", ko: "더 믿을 만해서 그 제품을 신뢰할 수 있다." },
+      { id: "m_d_11", cat: "daily", en: "It's a popular item so people will love it.", ko: "인기 있는 아이템이라 사람들이 좋아할 것이다." },
+      { id: "m_d_12", cat: "daily", en: "It has sentimental value. / It's a good gift.", ko: "이것은 의미가 깊다. / 좋은 선물이다." },
+      { id: "m_d_13", cat: "daily", en: "They are too old / outdated so I think it's good to have new ones.", ko: "너무 오래되고 구식이라 새로운 것이 있으면 더 좋을 것 같다." },
+      { id: "m_d_14", cat: "daily", en: "If we add more stores here, it would be more convenient.", ko: "여기에 더 많은 가게가 있다면 더 편리할 것이다." },
+
+      // 9. Part 5 답변 구성 공식
+      { id: "m_f_1", cat: "frame", en: "I agree with the statement. / I disagree with the statement.", ko: "[서론] 나는 이 문장에 동의한다 / 동의하지 않는다." },
+      { id: "m_f_2", cat: "frame", en: "Let me explain why I think this way.", ko: "[연결] 내가 왜 이렇게 생각하는지 설명해 드리겠습니다." },
+      { id: "m_f_3", cat: "frame", en: "Most of all, [이유 1]. From my experience, I used to work at a company.", ko: "[이유 1 + 내 경험] 무엇보다도 ~. 내 경험상, 회사에서 일한 적이 있다." },
+      { id: "m_f_4", cat: "frame", en: "I really liked it. For me, it was very helpful because I was able to ~.", ko: "[경험 마무리] 정말 좋았고, ~할 수 있어서 나에게 매우 도움이 됐다. (과거 시제!)" },
+      { id: "m_f_5", cat: "frame", en: "On top of that, [이유 2].", ko: "[이유 2 전환] 게다가 ~." },
+      { id: "m_f_6", cat: "frame", en: "According to a recent news report, the majority of office workers in Korea said that ~.", ko: "[예시 2 보도자료] 최근 뉴스 보도 자료에 따르면, 한국 직장인 과반수가 ~라고 말했다." },
+      { id: "m_f_7", cat: "frame", en: "Therefore, I agree with the statement.", ko: "[결론] 그러므로 나는 이 문장에 동의한다." }
+    ];
+
+    // =========================================================
     // 2. STATE & PERSISTENCE (localStorage)
     // =========================================================
     const STORAGE_KEY = "toeic_speaking_mock_v1";
@@ -2488,11 +2779,12 @@
             lastPracticeAt: parsed.lastPracticeAt || null,
             transcripts: parsed.transcripts || {},
             notes: parsed.notes || {},
-            scores: parsed.scores || {}
+            scores: parsed.scores || {},
+            memorizedMagicIds: Array.isArray(parsed.memorizedMagicIds) ? parsed.memorizedMagicIds : []
           };
         }
       } catch (e) {}
-      return { completedIds: [], totalRecordings: 0, lastPracticeAt: null, transcripts: {}, notes: {}, scores: {} };
+      return { completedIds: [], totalRecordings: 0, lastPracticeAt: null, transcripts: {}, notes: {}, scores: {}, memorizedMagicIds: [] };
     }
 
     function saveProgress() {
@@ -2543,8 +2835,16 @@
       btnHomeBrand: document.getElementById("btnHomeBrand"),
       btnBackHome: document.getElementById("btnBackHome"),
       btnOpenTemplates: document.getElementById("btnOpenTemplates"),
+      btnOpenMagicFromHome: document.getElementById("btnOpenMagicFromHome"),
+      homeMagicStat: document.getElementById("homeMagicStat"),
       btnCloseTemplates: document.getElementById("btnCloseTemplates"),
       templatesModal: document.getElementById("templatesModal"),
+      magicProgressLabel: document.getElementById("magicProgressLabel"),
+      magicSearchInput: document.getElementById("magicSearchInput"),
+      btnToggleBlind: document.getElementById("btnToggleBlind"),
+      btnToggleUnmemo: document.getElementById("btnToggleUnmemo"),
+      magicCategoryChips: document.getElementById("magicCategoryChips"),
+      magicSentenceList: document.getElementById("magicSentenceList"),
       btnOpenAiSettings: document.getElementById("btnOpenAiSettings"),
       btnCloseAiSettings: document.getElementById("btnCloseAiSettings"),
       aiSettingsModal: document.getElementById("aiSettingsModal"),
@@ -2694,6 +2994,11 @@
         doneCount === 0
           ? "아직 완료한 문항이 없습니다. 회차와 파트를 선택해 시작해 보세요."
           : `완료된 회차: ${completedSets} / ${TEST_SETS.length}회차 · 남은 문항: ${totalQ - doneCount}개`;
+
+      const memCount = (state.progress.memorizedMagicIds || []).length;
+      if (el.homeMagicStat) {
+        el.homeMagicStat.textContent = `총 ${MAGIC_SENTENCES.length}문장 수록 (암기 완료 ${memCount}문장) · 발음 듣기 & 영어 가리기 테스트`;
+      }
 
       // Render Set Selector
       el.setSelector.innerHTML = TEST_SETS.map(s => {
@@ -3679,10 +3984,117 @@ Return ONLY valid JSON with this exact schema:
     el.btnBackHome.addEventListener("click", showHome);
     el.btnStartFullMock.addEventListener("click", openFullMock);
 
-    el.btnOpenTemplates.addEventListener("click", () => el.templatesModal.classList.add("open"));
+    // =========================================================
+    // 8C. MAGIC SENTENCES LIBRARY (시계토끼제니쌤 만능문장)
+    // =========================================================
+    const magicState = {
+      cat: "all",
+      query: "",
+      blind: false,
+      unmemoOnly: false
+    };
+
+    function openMagicModal() {
+      el.templatesModal.classList.add("open");
+      renderMagicModal();
+    }
+
+    function renderMagicModal() {
+      const memIds = state.progress.memorizedMagicIds || [];
+      el.magicProgressLabel.textContent = `암기 완료: ${memIds.length} / ${MAGIC_SENTENCES.length} 문장 (${Math.round((memIds.length / MAGIC_SENTENCES.length) * 100)}%)`;
+
+      el.magicCategoryChips.innerHTML = MAGIC_CATEGORIES.map(c => {
+        const count = c.id === "all" ? MAGIC_SENTENCES.length : MAGIC_SENTENCES.filter(s => s.cat === c.id).length;
+        return `<button type="button" class="magic-chip ${magicState.cat === c.id ? "active" : ""}" data-cat="${c.id}">${c.label} (${count})</button>`;
+      }).join("");
+
+      el.magicCategoryChips.querySelectorAll(".magic-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          magicState.cat = btn.getAttribute("data-cat");
+          renderMagicModal();
+        });
+      });
+
+      const qLower = magicState.query.trim().toLowerCase();
+      const filtered = MAGIC_SENTENCES.filter(item => {
+        if (magicState.cat !== "all" && item.cat !== magicState.cat) return false;
+        if (magicState.unmemoOnly && memIds.includes(item.id)) return false;
+        if (qLower && !item.en.toLowerCase().includes(qLower) && !item.ko.toLowerCase().includes(qLower)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        el.magicSentenceList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-subtle);font-size:0.9rem;">조건에 맞는 만능문장이 없습니다.</div>`;
+        return;
+      }
+
+      el.magicSentenceList.innerHTML = filtered.map(item => {
+        const catObj = MAGIC_CATEGORIES.find(c => c.id === item.cat);
+        const isMem = memIds.includes(item.id);
+        return `
+          <div class="magic-item ${isMem ? "memorized" : ""}">
+            <div style="flex:1;min-width:0;">
+              <span class="magic-cat-tag">${catObj ? catObj.label : item.cat}</span>
+              <div class="magic-en ${magicState.blind ? "blind" : ""}" title="${magicState.blind ? "터치하면 영어 문장이 보입니다" : ""}">${escapeHtml(item.en)}</div>
+              <div class="magic-ko">${escapeHtml(item.ko)}</div>
+            </div>
+            <div class="magic-item-actions">
+              <button type="button" class="icon-mini-btn" data-speak-id="${item.id}" title="원어민 발음 듣기">🔊</button>
+              <button type="button" class="icon-mini-btn ${isMem ? "checked" : ""}" data-memo-id="${item.id}" title="암기 완료 체크">${isMem ? "✓" : "☆"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.magicSentenceList.querySelectorAll(".magic-en.blind").forEach(div => {
+        div.addEventListener("click", () => div.classList.toggle("revealed"));
+      });
+
+      el.magicSentenceList.querySelectorAll("[data-speak-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = MAGIC_SENTENCES.find(s => s.id === btn.getAttribute("data-speak-id"));
+          if (item) speakText(item.en.replace(/\[[^\]]+\]/g, "something"), 0.94);
+        });
+      });
+
+      el.magicSentenceList.querySelectorAll("[data-memo-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-memo-id");
+          const arr = state.progress.memorizedMagicIds || [];
+          const idx = arr.indexOf(id);
+          if (idx === -1) arr.push(id);
+          else arr.splice(idx, 1);
+          state.progress.memorizedMagicIds = arr;
+          saveProgress();
+          renderMagicModal();
+          renderHome();
+        });
+      });
+    }
+
+    el.btnOpenTemplates.addEventListener("click", openMagicModal);
+    if (el.btnOpenMagicFromHome) el.btnOpenMagicFromHome.addEventListener("click", openMagicModal);
     el.btnCloseTemplates.addEventListener("click", () => el.templatesModal.classList.remove("open"));
     el.templatesModal.addEventListener("click", (e) => {
       if (e.target === el.templatesModal) el.templatesModal.classList.remove("open");
+    });
+
+    el.magicSearchInput.addEventListener("input", () => {
+      magicState.query = el.magicSearchInput.value;
+      renderMagicModal();
+    });
+
+    el.btnToggleBlind.addEventListener("click", () => {
+      magicState.blind = !magicState.blind;
+      el.btnToggleBlind.className = magicState.blind ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+      el.btnToggleBlind.textContent = magicState.blind ? "👁️ 영어 보이기" : "🙈 영어 가리기";
+      renderMagicModal();
+    });
+
+    el.btnToggleUnmemo.addEventListener("click", () => {
+      magicState.unmemoOnly = !magicState.unmemoOnly;
+      el.btnToggleUnmemo.className = magicState.unmemoOnly ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+      renderMagicModal();
     });
 
     el.btnOpenAiSettings.addEventListener("click", () => openAiSettingsModal());
