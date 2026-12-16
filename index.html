@@ -1291,6 +1291,292 @@
       color: #fff;
     }
 
+    /* ================= MD STUDIO VIEW ================= */
+    .md-dropzone {
+      border: 2px dashed #93c5fd;
+      background: var(--primary-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 14px;
+    }
+
+    .md-dropzone.dragover {
+      border-color: var(--primary);
+      background: #dbeafe;
+      transform: scale(1.01);
+    }
+
+    .md-archive-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .md-day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .md-day-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .md-day-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      font-size: 0.72rem;
+    }
+
+    .md-day-pill.active .md-day-del {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .md-header-card {
+      background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .md-header-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+
+    .md-header-tag {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .md-controls-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .md-section-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .md-sec-tab {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .md-sec-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Part 1 Visual Emphasis */
+    .md-p1-passage {
+      background: #fcfdff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      font-size: 1.12rem;
+      line-height: 2.05;
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .p1-slash {
+      display: inline-block;
+      color: #2563eb;
+      font-weight: 900;
+      padding: 0 5px;
+      margin: 0 2px;
+      background: #eff6ff;
+      border-radius: 5px;
+      font-size: 0.95em;
+    }
+
+    .p1-stress {
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      box-shadow: inset 0 -2px 0 #facc15;
+    }
+
+    .p1-arrow-up {
+      display: inline-block;
+      color: #059669;
+      font-weight: 900;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 5px;
+      padding: 0 4px;
+      margin-left: 2px;
+      font-size: 0.88em;
+    }
+
+    .p1-arrow-down {
+      display: inline-block;
+      color: #dc2626;
+      font-weight: 900;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 5px;
+      padding: 0 4px;
+      margin-left: 2px;
+      font-size: 0.88em;
+    }
+
+    /* Inline Timer + Recorder widget per MD item */
+    .md-widget-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin: 10px 0 12px;
+    }
+
+    .md-timer-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+    }
+
+    .md-collapse-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .md-collapse-head {
+      width: 100%;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .md-collapse-body {
+      display: none;
+      padding: 13px 15px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+
+    .md-collapse-box.open .md-collapse-body {
+      display: block;
+    }
+
+    .md-mission-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .md-mission-item.checked {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+    }
+
+    .md-mission-item.checked .md-mission-text {
+      text-decoration: line-through;
+      color: var(--text-subtle);
+    }
+
+    .md-mission-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .md-code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    .md-rec-audio {
+      width: 100%;
+      height: 36px;
+      margin-top: 8px;
+    }
+
     /* Responsive */
     @media (max-width: 720px) {
       .stats-grid {
@@ -1329,6 +1615,7 @@
       </button>
       <div class="topbar-actions">
         <button class="btn btn-primary btn-sm" id="btnInstallApp" type="button" style="display:none;">📲 앱 설치</button>
+        <button class="btn btn-secondary btn-sm" id="btnOpenMdStudio" type="button">📄 Day MD</button>
         <button class="btn btn-secondary btn-sm" id="btnOpenAiSettings" type="button">⚙️ AI 채점</button>
         <button class="btn btn-accent btn-sm" id="btnOpenTemplates" type="button">📚 만능문장</button>
         <button class="btn btn-secondary btn-sm" id="btnBackHome" type="button" style="display:none;">홈으로</button>
@@ -1405,6 +1692,47 @@
         </div>
         <button class="btn btn-accent" id="btnOpenMagicFromHome" type="button">만능문장 열기</button>
       </div>
+
+      <div class="mock-banner" style="border-color:#a7f3d0;margin-top:12px;">
+        <div>
+          <strong style="font-size:1.02rem;display:block;margin-bottom:2px;">📄 Day별 마크다운(.md) 업로드 연습장</strong>
+          <span id="homeMdStat" style="font-size:0.86rem;color:var(--text-muted);">Day 9 기본 탑재 · .md 파일 업로드 · 자동 타이머 · TTS · 녹음 · 복습 미션</span>
+        </div>
+        <button class="btn btn-success" id="btnOpenMdFromHome" type="button">MD 연습 열기</button>
+      </div>
+    </section>
+
+    <!-- MD STUDIO VIEW -->
+    <section id="viewMdStudio" class="view">
+      <div class="md-dropzone" id="mdDropzone" role="button" tabindex="0" aria-label="마크다운 파일 업로드">
+        <div style="font-size:1.02rem;font-weight:800;color:var(--primary-dark);margin-bottom:3px;">📂 .md 연습 파일 드래그 앤 드롭 또는 클릭해 업로드</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">여러 개의 Day .md 파일을 한 번에 올릴 수 있으며 브라우저에 자동 저장됩니다.</div>
+        <input type="file" id="mdFileInput" accept=".md,.markdown,.txt" multiple style="display:none;" />
+      </div>
+
+      <div class="md-archive-bar" id="mdArchiveBar"></div>
+
+      <div class="md-header-card" id="mdHeaderCard"></div>
+
+      <div class="md-controls-strip">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label for="mdTtsRate" style="font-size:0.82rem;font-weight:700;color:var(--text-muted);">🔊 TTS 속도</label>
+          <select id="mdTtsRate" class="input-field" style="width:auto;padding:5px 9px;font-size:0.82rem;">
+            <option value="0.8">0.8x (천천히)</option>
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x (기본)</option>
+            <option value="1.1">1.1x (빠르게)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdToggleAllReveal">👁️ 전체 보기</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdResetSample">Day 9 기본 복원</button>
+        </div>
+      </div>
+
+      <div class="md-section-tabs" id="mdSectionTabs"></div>
+
+      <div id="mdSectionBody"></div>
     </section>
 
     <!-- PRACTICE VIEW -->
@@ -3070,7 +3398,10 @@
 
     function showHome() {
       stopAllActiveMedia();
+      if (typeof stopMdMedia === "function") stopMdMedia();
       el.viewPractice.classList.remove("active");
+      const mdView = document.getElementById("viewMdStudio");
+      if (mdView) mdView.classList.remove("active");
       el.viewHome.classList.add("active");
       el.btnBackHome.style.display = "none";
       renderHome();
@@ -4226,6 +4557,873 @@ Return ONLY valid JSON with this exact schema:
 
     // Init
     renderHome();
+
+    // =========================================================
+    // 9B. DAY-BY-DAY MARKDOWN (.md) STUDIO
+    // =========================================================
+    const MD_ARCHIVE_KEY = "toeic_speaking_md_archive_v1";
+    const MD_MISSIONS_KEY = "toeic_speaking_md_missions_v1";
+
+    const DEFAULT_DAY09_MD = `---
+day: 9
+date: 2026-12-16
+title: Day 9 토익 스피킹 풀세트 연습
+parts: Part 1~5
+summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일정표, 직장 분위기 vs. 연봉
+---
+
+# Day 9 토익 스피킹 풀세트 연습 (12월 16일)
+
+## Part 1. 지문 읽기
+- timer_prep: 45
+- timer_speak: 45
+- type: 제품 홍보 광고
+
+### 연습 지문
+> Are you looking / for crystal-clear sound / wherever **you're** going? Introducing the **new** **AeroSound Pro** / wireless headphones! Whether you are **commuting**↗, **exercising**↗, or **working from home**↘, / these lightweight headphones / block out background noise / for up to **30 hours** / on a single charge. Order online / before **December 31st**, / and **you'll** receive a **15 percent** discount / plus **free** express shipping. **Don't** miss this chance / to upgrade your **daily** listening experience!
+
+### 핵심 포인트
+- **발음**: \`crystal-clear\`, \`wherever\`, \`wireless\`, \`receive\`, \`free\`, \`express\`, \`upgrade\`의 R / \`looking\`, \`clear\`, \`lightweight\`, \`block\`, \`single\`, \`online\`, \`daily\`의 L / \`for\`, \`from\`, \`before\`, \`fifteen\`, \`free\`의 F / \`Whether\`, \`these\`, \`thirty\`, \`this\`의 th / 줄임말 \`you're\`, \`you'll\`, \`Don't\`
+- **강세**: \`introDUcing\`, \`WIREless\`, \`LIGHTweight\`, \`comMUting\`, \`EXercising\`, \`DeCEMber\`, \`reCEIVE\`, \`perCENT\`, \`exPRESS\`, \`exPErience\`
+- **억양·끊어읽기**: 고유명사·숫자·날짜(\`AeroSound Pro\`, \`30 hours\`, \`December 31st\`, \`15 percent\`), 부정어(\`Don't\`), 강조어(\`new\`, \`free\`) 강조 / 나열식(\`commuting↗, exercising↗, or working from home↘\`) 및 \`/\` 구간 끊어읽기
+
+## Part 2. 사진 묘사
+- timer_prep: 45
+- timer_speak: 30
+- theme: 교실·세미나실
+
+### 상황 설명
+밝은 세미나실 풍경입니다. 앞쪽에서는 정장을 입은 강사가 그래프가 그려진 화이트보드 옆에 서서 발표를 하고 있습니다. 중앙에서는 네 명의 수강생들이 의자에 앉아 강사를 바라보며 노트북을 보거나 필기를 하고 있습니다. 배경에는 자연광이 들어오는 큰 창문과 책장이 보입니다.
+
+### 모범 답안
+> This is a picture taken in a seminar room. The first thing I can see is a speaker giving a presentation to several people. In the foreground, a man in a formal suit is standing next to a whiteboard with a graph on it and explaining something. In the middle, four participants are sitting in chairs, looking at their laptops and taking notes. In the background, there is a large window letting in natural light and a bookshelf against the wall. Overall, it seems like a typical day in a seminar.
+
+### 핵심 포인트
+- **위치 표현**: \`In the foreground,\`, \`In the middle,\`, \`In the background,\` 뒤에 \`of the picture\`를 생략해 간결하게 말하기
+- **핵심 표현**: \`whiteboard with a graph on it\`, \`give a presentation\`, \`large window letting in natural light\`
+- **참고 자료**: [sh1256 블로그 Part 2 모음](https://sh1256.tistory.com/151) / [에이미쌤 교실·식당 무료 모의고사](https://www.youtube.com/watch?v=_GeQsIOizmY)
+
+## Part 3. 질문에 답하기
+- topic: Public Transportation
+
+### Q5
+- timer_prep: 3
+- timer_speak: 15
+- **질문**: How often do you use public transportation, and which type do you use the most?
+- **모범 답안**:
+> I use public transportation almost every day to commute to work. I use the subway the most because it is fast, reliable, and never gets stuck in traffic.
+
+### Q6
+- timer_prep: 3
+- timer_speak: 15
+- **질문**: What do you usually do while riding a bus or subway?
+- **모범 답안**:
+> While riding a bus or subway, I usually listen to music or study English on my smartphone. It helps me relax and use my commuting time more productively.
+
+### Q7
+- timer_prep: 3
+- timer_speak: 30
+- **질문**: What do you think is the most important factor in improving public transportation: lower fares, more frequent schedules, or cleaner vehicles? Explain your choice.
+- **모범 답안**:
+> I think more frequent schedules are the most important factor in improving public transportation. First of all, shorter waiting times help commuters save a lot of time and arrive at work or school on schedule. Also, when buses and trains run more frequently, they become much less crowded during rush hour, which makes the ride more comfortable and reduces stress. For example, when my local bus route added more buses last year, my morning commute became much easier. For these reasons, more frequent schedules are the most important factor.
+
+### 핵심 포인트
+- Q5·Q6은 질문 표현(\`use public transportation\`, \`While riding a bus or subway\`)을 그대로 카피해 문장 시작
+- Q7은 3지선다 중 가장 말하기 쉬운 선택지 + \`save a lot of time\` + \`reduces stress\` 만능 조합 적용
+
+## Part 4. 표 보고 답하기
+- timer_read: 45
+- type: 출장 일정표 (Itinerary)
+
+### 참고 자료
+**Business Trip Itinerary — Daniel Choi (Chicago)**
+- **Dates:** March 18 – March 19
+- **Hotel:** Lakeview Business Hotel
+- **Note:** Flight DL 205 on March 18 has been delayed by one hour to 10:30 AM.
+
+| Date & Time | Schedule | Location / Details |
+| :--- | :--- | :--- |
+| March 18, 9:30 AM | Flight DL 205 to Chicago *(Delayed to 10:30 AM)* | Gate C4 |
+| March 18, 3:00 PM – 4:30 PM | Product Demo with Apex Corp. | Apex Headquarters |
+| March 19, 10:00 AM – 11:30 AM | Contract Review Meeting | Lakeview Hotel, Room 502 |
+| March 19, 1:00 PM – 2:30 PM | Lunch Meeting with Marketing Director | Riverfront Grill |
+
+### Q8
+- timer_prep: 3
+- timer_speak: 15
+- **질문**: Where will Daniel Choi be staying in Chicago, and when is his product demo with Apex Corporation?
+- **모범 답안**:
+> Sure, Daniel Choi will be staying at the Lakeview Business Hotel. His product demo with Apex Corporation will take place on March 18th from 3:00 PM to 4:30 PM at Apex Headquarters.
+
+### Q9
+- timer_prep: 3
+- timer_speak: 15
+- **질문**: I heard Daniel's flight to Chicago leaves at 9:30 AM on March 18th. Is that right?
+- **모범 답안**:
+> Actually, there has been a change. Flight DL 205 has been delayed by one hour, so it will now depart at 10:30 AM from Gate C4.
+
+### Q10
+- timer_prep: 3
+- timer_speak: 30
+- **질문**: Could you give me all the details about Daniel's schedule on March 19th?
+- **모범 답안**:
+> Sure, Daniel has two meetings scheduled on March 19th. First, from 10:00 AM to 11:30 AM, he will have a Contract Review Meeting in Room 502 at the Lakeview Hotel. Second, from 1:00 PM to 2:30 PM, he will have a lunch meeting with the Marketing Director at Riverfront Grill.
+
+### 핵심 포인트
+- **지연 정정 공식**: \`has been delayed by [시간], so it will now depart at [새 시간]\`
+- **전치사**: 날짜 \`on\`, 시간 \`from ~ to ~\`, 호텔·식당 \`at\`, 호실 \`in\`
+
+## Part 5. 의견 제시하기
+- timer_prep: 45
+- timer_speak: 60
+
+### Q11
+- **질문**: Some people think that having a good work environment is more important than earning a high salary. Do you agree or disagree with this opinion? Give specific reasons and examples to support your opinion.
+- **45초 노트테이킹**: \`Agree / 1. less stress & work effi. -> exp. (supportive team) / 2. stay longer & satis. -> news (turnover down)\`
+- **모범 답안**:
+> I agree with the statement that having a good work environment is more important than earning a high salary. Let me explain why I think this way.
+>
+> First of all, a positive and supportive work environment reduces daily stress and helps employees work more efficiently and productively. Even if a job pays well, working in a stressful workplace quickly leads to burnout. From my experience, when I worked with kind and cooperative teammates, I felt much more motivated and achieved better results every day.
+>
+> Second, a good work environment increases job satisfaction and encourages employees to stay at the company longer. According to a recent news report, experts stated that workers who feel respected and comfortable at work are much happier and less likely to quit, even when offered higher salaries elsewhere.
+>
+> For these reasons, I strongly agree with the statement.
+
+### 핵심 포인트
+- 직장 만능 표현 재활용: \`reduces daily stress\`, \`work more efficiently and productively\`, \`increases job satisfaction\`
+
+## 오늘의 10분 복습 미션
+- [ ] Part 1: \`AeroSound Pro\`, \`30 hours\`, \`15 percent\`, 나열식 억양을 살려 지문 2회 소리 내어 읽기
+- [ ] Part 2: 30초 타이머를 맞추고 \`In the foreground / In the middle / In the background\`로 세미나실 묘사 1회 말해 보기
+- [ ] Part 3·4: Part 4 Q9 지연 정정 문장(\`has been delayed by one hour...\`)을 안 보고 3회 반복하기
+- [ ] Part 5: 약자 메모만 보고 60초 타이머에 맞춰 직장 환경 찬성 답변 1회 완주하기`;
+
+    const mdState = {
+      archive: [],
+      activeId: null,
+      activeSectionIdx: 0,
+      revealAll: false,
+      ttsRate: 1.0,
+      missions: {},
+      activeTimerId: null,
+      activeTimerKey: null,
+      timerPhase: "idle",
+      timerRem: 0,
+      timerPaused: false,
+      recorder: null,
+      recStream: null,
+      recKey: null,
+      recUrls: {}
+    };
+
+    function loadMdStorage() {
+      try {
+        const raw = localStorage.getItem(MD_ARCHIVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) mdState.archive = parsed;
+        }
+      } catch (e) {}
+      if (mdState.archive.length === 0) {
+        mdState.archive = [{ id: "day_9_default", filename: "toeic_speaking_day09_sample.md", raw: DEFAULT_DAY09_MD }];
+        saveMdArchive();
+      }
+      try {
+        const mRaw = localStorage.getItem(MD_MISSIONS_KEY);
+        if (mRaw) mdState.missions = JSON.parse(mRaw) || {};
+      } catch (e) {}
+      mdState.activeId = mdState.archive[0].id;
+    }
+
+    function saveMdArchive() {
+      try { localStorage.setItem(MD_ARCHIVE_KEY, JSON.stringify(mdState.archive)); } catch (e) {}
+    }
+
+    function saveMdMissions() {
+      try { localStorage.setItem(MD_MISSIONS_KEY, JSON.stringify(mdState.missions)); } catch (e) {}
+    }
+
+    function renderInlineMd(str) {
+      let s = escapeHtml(str || "");
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">$1</a>');
+      s = s.replace(/`([^`]+)`/g, '<code class="md-code">$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+
+    function renderPart1Passage(raw) {
+      let s = escapeHtml(raw || "");
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<span class="p1-stress">$1</span>');
+      s = s.replace(/\s*\/\s*/g, ' <span class="p1-slash">/</span> ');
+      s = s.replace(/↗/g, '<span class="p1-arrow-up">↗</span>');
+      s = s.replace(/↘/g, '<span class="p1-arrow-down">↘</span>');
+      return s;
+    }
+
+    function stripForTts(raw) {
+      return String(raw || "")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/[↗↘]/g, "")
+        .replace(/\s*\/\s*/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function renderRichBlock(rawBlock) {
+      const lines = (rawBlock || "").split(/\r?\n/);
+      let html = "";
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) { i++; continue; }
+
+        // Markdown Table
+        if (line.startsWith("|") && i + 1 < lines.length && /^\|\s*:?-+:?\s*\|/.test(lines[i + 1].trim())) {
+          const headerCells = line.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            rows.push(lines[i].trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()));
+            i++;
+          }
+          html += `<div class="schedule-wrap" style="margin:10px 0;"><table class="schedule-table"><thead><tr>` +
+            headerCells.map(c => `<th>${renderInlineMd(c)}</th>`).join("") +
+            `</tr></thead><tbody>` +
+            rows.map(r => `<tr>${r.map(c => `<td>${renderInlineMd(c)}</td>`).join("")}</tr>`).join("") +
+            `</tbody></table></div>`;
+          continue;
+        }
+
+        // Bullet list
+        if (/^[-*]\s+/.test(line)) {
+          html += `<ul class="tips-list" style="margin:6px 0 10px;">`;
+          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+            html += `<li>${renderInlineMd(lines[i].trim().replace(/^[-*]\s+/, ""))}</li>`;
+            i++;
+          }
+          html += `</ul>`;
+          continue;
+        }
+
+        // Paragraph
+        html += `<p style="margin:0 0 8px;">${renderInlineMd(line)}</p>`;
+        i++;
+      }
+      return html;
+    }
+
+    function parseToeicMarkdown(rawText, filename = "") {
+      let body = String(rawText || "").replace(/\r\n/g, "\n");
+      const meta = { day: "", date: "", title: filename.replace(/\.md$/i, "") || "연습 세트", parts: "Part 1~5", summary: "" };
+
+      const fmMatch = body.match(/^---\n([\s\S]*?)\n---\n?/);
+      if (fmMatch) {
+        fmMatch[1].split("\n").forEach(l => {
+          const idx = l.indexOf(":");
+          if (idx > 0) {
+            const k = l.slice(0, idx).trim().toLowerCase();
+            const v = l.slice(idx + 1).trim();
+            if (k in meta) meta[k] = v;
+          }
+        });
+        body = body.slice(fmMatch[0].length);
+      }
+
+      // Split by ## headings
+      const secMatches = [...body.matchAll(/^##\s+(.+)$/gm)];
+      const sections = [];
+      for (let i = 0; i < secMatches.length; i++) {
+        const heading = secMatches[i][1].trim();
+        const start = secMatches[i].index + secMatches[i][0].length;
+        const end = i + 1 < secMatches.length ? secMatches[i + 1].index : body.length;
+        const content = body.slice(start, end).trim();
+
+        const sec = {
+          heading,
+          shortLabel: heading.replace(/\s*\(.*?\)/g, "").trim(),
+          meta: {},
+          subsections: [],
+          missions: [],
+          isMission: /복습\s*미션|mission/i.test(heading)
+        };
+
+        if (sec.isMission) {
+          content.split("\n").forEach(l => {
+            const m = l.trim().match(/^-\s*\[([ xX])\]\s*(.+)$/);
+            if (m) sec.missions.push({ text: m[2].trim(), defaultChecked: m[1].toLowerCase() === "x" });
+          });
+        } else {
+          // Split by ### headings
+          const subMatches = [...content.matchAll(/^###\s+(.+)$/gm)];
+          const intro = subMatches.length > 0 ? content.slice(0, subMatches[0].index).trim() : content;
+          intro.split("\n").forEach(l => {
+            const m = l.trim().match(/^-\s*(timer_prep|timer_speak|timer_read|type|theme|topic)\s*:\s*(.+)$/i);
+            if (m) {
+              const key = m[1].toLowerCase();
+              sec.meta[key] = key.startsWith("timer_") ? Number(m[2].trim()) || 0 : m[2].trim();
+            }
+          });
+
+          for (let j = 0; j < subMatches.length; j++) {
+            const subTitle = subMatches[j][1].trim();
+            const sStart = subMatches[j].index + subMatches[j][0].length;
+            const sEnd = j + 1 < subMatches.length ? subMatches[j + 1].index : content.length;
+            const subRaw = content.slice(sStart, sEnd).trim();
+
+            const sub = { title: subTitle, raw: subRaw, meta: {}, isQuestion: /^Q\d+/i.test(subTitle) };
+            if (sub.isQuestion) {
+              const lines = subRaw.split("\n");
+              const quoteLines = [];
+              let inAnswer = false;
+              for (const line of lines) {
+                const t = line.trim();
+                const tm = t.match(/^-\s*(timer_prep|timer_speak|timer_read)\s*:\s*(\d+)/i);
+                if (tm) { sub.meta[tm[1].toLowerCase()] = Number(tm[2]); continue; }
+                const qm = t.match(/^-\s*\*\*질문\*\*\s*:\s*(.+)$/);
+                if (qm) { sub.question = qm[1].trim(); continue; }
+                const nm = t.match(/^-\s*\*\*45초\s*노트테이킹\*\*\s*:\s*(.+)$/);
+                if (nm) { sub.notetaking = nm[1].trim(); continue; }
+                if (/^-\s*\*\*모범\s*답안\*\*/.test(t)) { inAnswer = true; continue; }
+                if (t.startsWith(">")) {
+                  quoteLines.push(t.replace(/^>\s?/, ""));
+                } else if (inAnswer && t) {
+                  quoteLines.push(t);
+                }
+              }
+              sub.modelAnswer = quoteLines.join("\n").trim();
+            } else {
+              // Extract blockquote if present
+              const qLines = subRaw.split("\n").filter(l => l.trim().startsWith(">")).map(l => l.trim().replace(/^>\s?/, ""));
+              if (qLines.length > 0) sub.quoteText = qLines.join("\n").trim();
+            }
+            sec.subsections.push(sub);
+          }
+        }
+        sections.push(sec);
+      }
+
+      return { meta, sections };
+    }
+
+    function stopMdMedia() {
+      clearInterval(mdState.activeTimerId);
+      mdState.activeTimerId = null;
+      mdState.activeTimerKey = null;
+      mdState.timerPhase = "idle";
+      mdState.timerPaused = false;
+      stopTTS();
+      if (mdState.recorder && mdState.recorder.state !== "inactive") {
+        try { mdState.recorder.stop(); } catch (e) {}
+      }
+      if (mdState.recStream) {
+        mdState.recStream.getTracks().forEach(t => t.stop());
+        mdState.recStream = null;
+      }
+      mdState.recKey = null;
+    }
+
+    function openMdStudio() {
+      stopAllActiveMedia();
+      el.viewHome.classList.remove("active");
+      el.viewPractice.classList.remove("active");
+      document.getElementById("viewMdStudio").classList.add("active");
+      el.btnBackHome.style.display = "inline-flex";
+      renderMdStudio();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getActiveMdEntry() {
+      return mdState.archive.find(a => a.id === mdState.activeId) || mdState.archive[0];
+    }
+
+    function renderMdStudio() {
+      stopMdMedia();
+      const entry = getActiveMdEntry();
+      const parsed = parseToeicMarkdown(entry.raw, entry.filename);
+
+      // Update Home stat badge
+      const homeStat = document.getElementById("homeMdStat");
+      if (homeStat) {
+        homeStat.textContent = `보관된 연습 세트 ${mdState.archive.length}개 · 드래그 앤 드롭 업로드 · 자동 타이머 · TTS · 녹음`;
+      }
+
+      // Archive pills
+      const archiveBar = document.getElementById("mdArchiveBar");
+      archiveBar.innerHTML = mdState.archive.map(item => {
+        const p = parseToeicMarkdown(item.raw, item.filename);
+        const label = p.meta.day ? `Day ${p.meta.day}` : p.meta.title.slice(0, 14);
+        const dateTag = p.meta.date ? ` (${p.meta.date.slice(5)})` : "";
+        const isActive = item.id === entry.id;
+        return `
+          <div class="md-day-pill ${isActive ? "active" : ""}" data-md-id="${item.id}" style="cursor:pointer;">
+            <span>📄 ${escapeHtml(label + dateTag)}</span>
+            ${mdState.archive.length > 1 ? `<button type="button" class="md-day-del" data-md-del="${item.id}" title="삭제">✕</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      archiveBar.querySelectorAll("[data-md-id]").forEach(pill => {
+        pill.addEventListener("click", (e) => {
+          if (e.target.closest("[data-md-del]")) return;
+          mdState.activeId = pill.getAttribute("data-md-id");
+          mdState.activeSectionIdx = 0;
+          renderMdStudio();
+        });
+      });
+
+      archiveBar.querySelectorAll("[data-md-del]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const delId = btn.getAttribute("data-md-del");
+          if (!confirm("이 Day 연습 파일을 보관함에서 삭제할까요?")) return;
+          mdState.archive = mdState.archive.filter(x => x.id !== delId);
+          if (mdState.activeId === delId) mdState.activeId = mdState.archive[0].id;
+          saveMdArchive();
+          renderMdStudio();
+        });
+      });
+
+      // Header Card
+      const headerCard = document.getElementById("mdHeaderCard");
+      headerCard.innerHTML = `
+        <div class="md-header-meta">
+          ${parsed.meta.day ? `<span class="md-header-tag">Day ${escapeHtml(parsed.meta.day)}</span>` : ""}
+          ${parsed.meta.date ? `<span class="md-header-tag">📅 ${escapeHtml(parsed.meta.date)}</span>` : ""}
+          ${parsed.meta.parts ? `<span class="md-header-tag">${escapeHtml(parsed.meta.parts)}</span>` : ""}
+        </div>
+        <h2 style="margin:0 0 4px;font-size:1.22rem;font-weight:800;">${escapeHtml(parsed.meta.title)}</h2>
+        ${parsed.meta.summary ? `<div style="font-size:0.86rem;opacity:0.88;">${escapeHtml(parsed.meta.summary)}</div>` : ""}
+      `;
+
+      // Section Tabs
+      if (mdState.activeSectionIdx >= parsed.sections.length) mdState.activeSectionIdx = 0;
+      const tabsEl = document.getElementById("mdSectionTabs");
+      tabsEl.innerHTML = parsed.sections.map((sec, idx) =>
+        `<button type="button" class="md-sec-tab ${idx === mdState.activeSectionIdx ? "active" : ""}" data-sec-idx="${idx}">${escapeHtml(sec.shortLabel)}</button>`
+      ).join("");
+
+      tabsEl.querySelectorAll(".md-sec-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          mdState.activeSectionIdx = Number(btn.getAttribute("data-sec-idx"));
+          renderMdSection(entry, parsed);
+          tabsEl.querySelectorAll(".md-sec-tab").forEach(b => b.classList.toggle("active", Number(b.getAttribute("data-sec-idx")) === mdState.activeSectionIdx));
+        });
+      });
+
+      renderMdSection(entry, parsed);
+    }
+
+    function buildTimerRecorderBar(key, prepSec, speakSec, readOnlySec = 0) {
+      const label = readOnlySec > 0
+        ? `표 읽기 ${readOnlySec}초`
+        : `준비 ${prepSec}초 · 답변 ${speakSec}초`;
+      const initSec = readOnlySec > 0 ? readOnlySec : prepSec;
+      const existingUrl = mdState.recUrls[key];
+      return `
+        <div class="md-widget-bar" data-timer-widget="${key}">
+          <div class="md-timer-display">
+            <span class="phase-badge" data-phase="${key}">대기</span>
+            <span data-clock="${key}">${formatClock(initSec)}</span>
+            <span style="font-size:0.76rem;font-weight:600;color:var(--text-subtle);">${label}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" data-t-start="${key}" data-prep="${prepSec}" data-speak="${speakSec}" data-read="${readOnlySec}">▶ ${readOnlySec > 0 ? "표 읽기 시작" : "준비 시작"}</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-t-pause="${key}" style="display:none;">일시정지</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-t-reset="${key}" data-init="${initSec}">초기화</button>
+            ${readOnlySec === 0 ? `<button type="button" class="btn btn-danger btn-sm" data-rec-btn="${key}">🎤 녹음</button>` : ""}
+          </div>
+          <div data-rec-wrap="${key}" style="width:100%;display:${existingUrl ? "block" : "none"};">
+            <audio class="md-rec-audio" controls playsinline data-rec-audio="${key}" ${existingUrl ? `src="${existingUrl}"` : ""}></audio>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCollapsible(title, bodyHtml, extraHeaderBtn = "") {
+      const openCls = mdState.revealAll ? "open" : "";
+      return `
+        <div class="md-collapse-box ${openCls}">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-soft);padding-right:10px;">
+            <button type="button" class="md-collapse-head" style="flex:1;">
+              <span>${title}</span>
+              <span class="md-col-arrow">${mdState.revealAll ? "접기 ▲" : "펼쳐 보기 ▼"}</span>
+            </button>
+            ${extraHeaderBtn}
+          </div>
+          <div class="md-collapse-body">${bodyHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderMdSection(entry, parsed) {
+      stopMdMedia();
+      const sec = parsed.sections[mdState.activeSectionIdx];
+      const container = document.getElementById("mdSectionBody");
+      if (!sec) { container.innerHTML = ""; return; }
+
+      // Mission tab
+      if (sec.isMission) {
+        const dayChecks = mdState.missions[entry.id] || {};
+        const doneCnt = sec.missions.filter((_, idx) => Boolean(dayChecks[idx])).length;
+        container.innerHTML = `
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <h3 style="margin:0;font-size:1.08rem;">✅ ${escapeHtml(sec.heading)}</h3>
+              <span class="status-badge ${doneCnt === sec.missions.length && sec.missions.length > 0 ? "done" : "progress"}">${doneCnt} / ${sec.missions.length} 완료</span>
+            </div>
+            ${sec.missions.map((m, idx) => {
+              const isChecked = Boolean(dayChecks[idx]);
+              return `
+                <label class="md-mission-item ${isChecked ? "checked" : ""}" data-m-idx="${idx}">
+                  <input type="checkbox" ${isChecked ? "checked" : ""} />
+                  <span class="md-mission-text" style="font-size:0.92rem;">${renderInlineMd(m.text)}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        `;
+        container.querySelectorAll(".md-mission-item").forEach(lbl => {
+          const cb = lbl.querySelector("input");
+          cb.addEventListener("change", () => {
+            const idx = lbl.getAttribute("data-m-idx");
+            if (!mdState.missions[entry.id]) mdState.missions[entry.id] = {};
+            mdState.missions[entry.id][idx] = cb.checked;
+            saveMdMissions();
+            renderMdSection(entry, parsed);
+          });
+        });
+        return;
+      }
+
+      // Part 1~5 rendering
+      const metaChips = [];
+      if (sec.meta.type) metaChips.push(`유형: ${sec.meta.type}`);
+      if (sec.meta.theme) metaChips.push(`테마: ${sec.meta.theme}`);
+      if (sec.meta.topic) metaChips.push(`주제: ${sec.meta.topic}`);
+
+      let html = `<div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:1.12rem;font-weight:800;">${escapeHtml(sec.heading)}</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${metaChips.map(c => `<span class="part-pill">${escapeHtml(c)}</span>`).join("")}</div>
+        </div>
+      `;
+
+      // Part-level timer (Part 1, Part 2, Part 4 table-read)
+      const partKey = `${entry.id}_sec${mdState.activeSectionIdx}`;
+      const hasQuestionSub = sec.subsections.some(s => s.isQuestion);
+      if (sec.meta.timer_read) {
+        html += buildTimerRecorderBar(partKey + "_read", 0, 0, sec.meta.timer_read);
+      } else if (!hasQuestionSub && (sec.meta.timer_prep || sec.meta.timer_speak)) {
+        html += buildTimerRecorderBar(partKey, sec.meta.timer_prep || 45, sec.meta.timer_speak || 30, 0);
+      }
+
+      sec.subsections.forEach((sub, sIdx) => {
+        const qKey = `${partKey}_sub${sIdx}`;
+
+        if (sub.isQuestion) {
+          const pSec = sub.meta.timer_prep ?? sec.meta.timer_prep ?? 3;
+          const spSec = sub.meta.timer_speak ?? sec.meta.timer_speak ?? 15;
+          html += `<div style="border:1px solid var(--border);border-radius:var(--radius-md);padding:15px;margin-top:14px;background:#fcfdff;">`;
+          html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:var(--primary);font-size:1rem;">${escapeHtml(sub.title)}</strong>
+            ${sub.question ? `<button type="button" class="btn btn-secondary btn-sm" data-md-tts="${escapeHtml(stripForTts(sub.question))}">🔊 질문 듣기</button>` : ""}
+          </div>`;
+          if (sub.question) {
+            html += `<div class="question-prompt" style="margin-bottom:8px;">${renderInlineMd(sub.question)}</div>`;
+          }
+          html += buildTimerRecorderBar(qKey, pSec, spSec, 0);
+          if (sub.notetaking) {
+            html += buildCollapsible("📝 45초 노트테이킹 예시", `<div>${renderInlineMd(sub.notetaking)}</div>`);
+          }
+          if (sub.modelAnswer) {
+            const ttsBtn = `<button type="button" class="btn btn-success-soft btn-sm" data-md-tts="${escapeHtml(stripForTts(sub.modelAnswer))}">🔊 듣기</button>`;
+            html += buildCollapsible("✨ 모범 답안", `<div class="model-en" style="margin:0;">${escapeHtml(sub.modelAnswer)}</div>`, ttsBtn);
+          }
+          html += `</div>`;
+        } else if (/연습\s*지문/.test(sub.title)) {
+          const rawPassage = sub.quoteText || sub.raw;
+          html += `
+            <div style="margin-top:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.94rem;">📖 ${escapeHtml(sub.title)}</strong>
+                <button type="button" class="btn btn-primary btn-sm" data-md-tts="${escapeHtml(stripForTts(rawPassage))}">🔊 지문 원어민 듣기</button>
+              </div>
+              <div class="md-p1-passage">${renderPart1Passage(rawPassage)}</div>
+              <div style="font-size:0.78rem;color:var(--text-subtle);display:flex;gap:10px;flex-wrap:wrap;">
+                <span><span class="p1-slash">/</span> 끊어읽기</span>
+                <span><span class="p1-stress">강조</span> 강세·핵심어</span>
+                <span><span class="p1-arrow-up">↗</span> 올림 억양</span>
+                <span><span class="p1-arrow-down">↘</span> 내림 억양</span>
+              </div>
+            </div>
+          `;
+        } else if (/상황\s*설명|참고\s*자료/.test(sub.title)) {
+          html += `
+            <div style="margin-top:12px;">
+              <strong style="font-size:0.95rem;display:block;margin-bottom:6px;">📋 ${escapeHtml(sub.title)}</strong>
+              <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-md);padding:13px 15px;font-size:0.92rem;">
+                ${renderRichBlock(sub.raw)}
+              </div>
+            </div>
+          `;
+        } else if (/모범\s*답안/.test(sub.title)) {
+          const ansText = sub.quoteText || sub.raw;
+          const ttsBtn = `<button type="button" class="btn btn-success-soft btn-sm" data-md-tts="${escapeHtml(stripForTts(ansText))}">🔊 듣기</button>`;
+          html += buildCollapsible("✨ 모범 답안", `<div class="model-en" style="margin:0;">${escapeHtml(ansText)}</div>`, ttsBtn);
+        } else if (/핵심\s*포인트/.test(sub.title)) {
+          html += buildCollapsible("💡 핵심 포인트", renderRichBlock(sub.raw));
+        } else {
+          html += `<div style="margin-top:12px;"><strong>${escapeHtml(sub.title)}</strong>${renderRichBlock(sub.raw)}</div>`;
+        }
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      // Wire collapsibles
+      container.querySelectorAll(".md-collapse-head").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".md-collapse-box");
+          const isOpen = box.classList.toggle("open");
+          const arrow = btn.querySelector(".md-col-arrow");
+          if (arrow) arrow.textContent = isOpen ? "접기 ▲" : "펼쳐 보기 ▼";
+        });
+      });
+
+      // Wire TTS buttons
+      container.querySelectorAll("[data-md-tts]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(btn.getAttribute("data-md-tts"), mdState.ttsRate);
+        });
+      });
+
+      // Wire Timers
+      container.querySelectorAll("[data-t-start]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-t-start");
+          const prep = Number(btn.getAttribute("data-prep")) || 0;
+          const speak = Number(btn.getAttribute("data-speak")) || 0;
+          const readSec = Number(btn.getAttribute("data-read")) || 0;
+          startMdTimer(key, prep, speak, readSec);
+        });
+      });
+
+      container.querySelectorAll("[data-t-pause]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (mdState.activeTimerKey !== btn.getAttribute("data-t-pause")) return;
+          mdState.timerPaused = !mdState.timerPaused;
+          btn.textContent = mdState.timerPaused ? "재개" : "일시정지";
+        });
+      });
+
+      container.querySelectorAll("[data-t-reset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-t-reset");
+          const initSec = Number(btn.getAttribute("data-init")) || 0;
+          if (mdState.activeTimerKey === key) {
+            clearInterval(mdState.activeTimerId);
+            mdState.activeTimerId = null;
+            mdState.activeTimerKey = null;
+            mdState.timerPaused = false;
+          }
+          const clock = container.querySelector(`[data-clock="${key}"]`);
+          const phase = container.querySelector(`[data-phase="${key}"]`);
+          const startBtn = container.querySelector(`[data-t-start="${key}"]`);
+          const pauseBtn = container.querySelector(`[data-t-pause="${key}"]`);
+          if (clock) clock.textContent = formatClock(initSec);
+          if (phase) { phase.className = "phase-badge"; phase.textContent = "대기"; }
+          if (startBtn) startBtn.style.display = "inline-flex";
+          if (pauseBtn) { pauseBtn.style.display = "none"; pauseBtn.textContent = "일시정지"; }
+        });
+      });
+
+      // Wire Inline Recorders
+      container.querySelectorAll("[data-rec-btn]").forEach(btn => {
+        btn.addEventListener("click", () => toggleMdRecording(btn.getAttribute("data-rec-btn")));
+      });
+    }
+
+    function startMdTimer(key, prepSec, speakSec, readOnlySec) {
+      clearInterval(mdState.activeTimerId);
+      mdState.activeTimerKey = key;
+      mdState.timerPaused = false;
+
+      const container = document.getElementById("mdSectionBody");
+      const clock = container.querySelector(`[data-clock="${key}"]`);
+      const phase = container.querySelector(`[data-phase="${key}"]`);
+      const startBtn = container.querySelector(`[data-t-start="${key}"]`);
+      const pauseBtn = container.querySelector(`[data-t-pause="${key}"]`);
+
+      if (startBtn) startBtn.style.display = "none";
+      if (pauseBtn) { pauseBtn.style.display = "inline-flex"; pauseBtn.textContent = "일시정지"; }
+
+      if (readOnlySec > 0) {
+        mdState.timerPhase = "prep";
+        mdState.timerRem = readOnlySec;
+        if (phase) { phase.className = "phase-badge prep"; phase.textContent = "표 읽기"; }
+      } else {
+        mdState.timerPhase = "prep";
+        mdState.timerRem = prepSec;
+        if (phase) { phase.className = "phase-badge prep"; phase.textContent = "준비 시간"; }
+      }
+      if (clock) clock.textContent = formatClock(mdState.timerRem);
+      playBeep(660, 180);
+
+      mdState.activeTimerId = setInterval(() => {
+        if (mdState.timerPaused) return;
+        mdState.timerRem -= 1;
+        if (clock) clock.textContent = formatClock(mdState.timerRem);
+
+        if (mdState.timerRem <= 0) {
+          if (mdState.timerPhase === "prep" && readOnlySec === 0 && speakSec > 0) {
+            mdState.timerPhase = "speak";
+            mdState.timerRem = speakSec;
+            if (phase) { phase.className = "phase-badge speak"; phase.textContent = "답변 시간"; }
+            if (clock) clock.textContent = formatClock(mdState.timerRem);
+            playBeep(980, 300);
+          } else {
+            clearInterval(mdState.activeTimerId);
+            mdState.activeTimerId = null;
+            mdState.timerPhase = "done";
+            if (phase) { phase.className = "phase-badge done"; phase.textContent = "완료"; }
+            if (pauseBtn) pauseBtn.style.display = "none";
+            if (startBtn) startBtn.style.display = "inline-flex";
+            playBeep(520, 350);
+          }
+        }
+      }, 1000);
+    }
+
+    async function toggleMdRecording(key) {
+      const container = document.getElementById("mdSectionBody");
+      const btn = container.querySelector(`[data-rec-btn="${key}"]`);
+      const wrap = container.querySelector(`[data-rec-wrap="${key}"]`);
+      const audioEl = container.querySelector(`[data-rec-audio="${key}"]`);
+
+      if (mdState.recKey === key && mdState.recorder && mdState.recorder.state !== "inactive") {
+        mdState.recorder.stop();
+        return;
+      }
+
+      if (mdState.recorder && mdState.recorder.state !== "inactive") {
+        try { mdState.recorder.stop(); } catch (e) {}
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("이 환경에서는 마이크 녹음이 지원되지 않습니다. (HTTPS 접속 권장)");
+        return;
+      }
+
+      try {
+        stopTTS();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mdState.recStream = stream;
+        mdState.recKey = key;
+        const mimeType = getSupportedMimeType();
+        const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+        mdState.recorder = recorder;
+        const chunks = [];
+
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mimeType || "audio/webm" });
+          if (mdState.recUrls[key]) URL.revokeObjectURL(mdState.recUrls[key]);
+          const url = URL.createObjectURL(blob);
+          mdState.recUrls[key] = url;
+          if (audioEl) audioEl.src = url;
+          if (wrap) wrap.style.display = "block";
+          if (btn) btn.textContent = "🎤 다시 녹음";
+          stream.getTracks().forEach(t => t.stop());
+          if (mdState.recKey === key) mdState.recKey = null;
+        };
+
+        recorder.start();
+        if (btn) btn.textContent = "⏹ 녹음 중지";
+      } catch (err) {
+        alert("마이크 권한을 허용해 주세요.");
+      }
+    }
+
+    async function handleMdFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => /\.(md|markdown|txt)$/i.test(f.name));
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        const raw = await file.text();
+        const parsed = parseToeicMarkdown(raw, file.name);
+        const id = parsed.meta.day
+          ? `day_${parsed.meta.day}_${parsed.meta.date || file.name}`
+          : `md_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const existingIdx = mdState.archive.findIndex(a => a.filename === file.name || (parsed.meta.day && a.id === id));
+        const item = { id, filename: file.name, raw };
+        if (existingIdx >= 0) {
+          mdState.archive[existingIdx] = item;
+        } else {
+          mdState.archive.unshift(item);
+        }
+        mdState.activeId = item.id;
+      }
+      saveMdArchive();
+      mdState.activeSectionIdx = 0;
+      renderMdStudio();
+    }
+
+    // Wire MD Studio UI controls
+    loadMdStorage();
+    const btnOpenMdStudio = document.getElementById("btnOpenMdStudio");
+    const btnOpenMdFromHome = document.getElementById("btnOpenMdFromHome");
+    if (btnOpenMdStudio) btnOpenMdStudio.addEventListener("click", openMdStudio);
+    if (btnOpenMdFromHome) btnOpenMdFromHome.addEventListener("click", openMdStudio);
+
+    const mdDropzone = document.getElementById("mdDropzone");
+    const mdFileInput = document.getElementById("mdFileInput");
+    if (mdDropzone && mdFileInput) {
+      mdDropzone.addEventListener("click", () => mdFileInput.click());
+      mdDropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") mdFileInput.click(); });
+      mdFileInput.addEventListener("change", () => { handleMdFiles(mdFileInput.files); mdFileInput.value = ""; });
+      mdDropzone.addEventListener("dragover", (e) => { e.preventDefault(); mdDropzone.classList.add("dragover"); });
+      mdDropzone.addEventListener("dragleave", () => mdDropzone.classList.remove("dragover"));
+      mdDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        mdDropzone.classList.remove("dragover");
+        handleMdFiles(e.dataTransfer.files);
+      });
+    }
+
+    const mdTtsRate = document.getElementById("mdTtsRate");
+    if (mdTtsRate) {
+      mdTtsRate.addEventListener("change", () => { mdState.ttsRate = Number(mdTtsRate.value) || 1.0; });
+    }
+
+    const btnMdToggleAllReveal = document.getElementById("btnMdToggleAllReveal");
+    if (btnMdToggleAllReveal) {
+      btnMdToggleAllReveal.addEventListener("click", () => {
+        mdState.revealAll = !mdState.revealAll;
+        btnMdToggleAllReveal.textContent = mdState.revealAll ? "🙈 전체 가리기" : "👁️ 전체 보기";
+        const entry = getActiveMdEntry();
+        renderMdSection(entry, parseToeicMarkdown(entry.raw, entry.filename));
+      });
+    }
+
+    const btnMdResetSample = document.getElementById("btnMdResetSample");
+    if (btnMdResetSample) {
+      btnMdResetSample.addEventListener("click", () => {
+        const exists = mdState.archive.find(a => a.id === "day_9_default");
+        if (!exists) {
+          mdState.archive.unshift({ id: "day_9_default", filename: "toeic_speaking_day09_sample.md", raw: DEFAULT_DAY09_MD });
+        } else {
+          exists.raw = DEFAULT_DAY09_MD;
+        }
+        mdState.activeId = "day_9_default";
+        mdState.activeSectionIdx = 0;
+        saveMdArchive();
+        renderMdStudio();
+      });
+    }
 
     // =========================================================
     // 10. PWA SERVICE WORKER & INSTALL BUTTON
