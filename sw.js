@@ -1,4 +1,4 @@
-const CACHE_NAME = "toeic-speaking-pwa-v7";
+const CACHE_NAME = "toeic-speaking-pwa-v8";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +13,8 @@ const PRECACHE_ASSETS = [
   "./images/p2_s3_q3_office.jpg",
   "./images/p2_s3_q4_seminar.jpg",
   "./images/day09_part2_seminar.jpg",
-  "./images/day06_part2_meeting.jpg"
+  "./images/day06_part2_meeting.jpg",
+  "./images/day07_part2_cafe.jpg"
 ];
 
 self.addEventListener("install", (event) => {
