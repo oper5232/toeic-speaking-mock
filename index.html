@@ -4591,6 +4591,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
 - timer_prep: 45
 - timer_speak: 30
 - theme: 교실·세미나실
+- image: ./images/day09_part2_seminar.jpg
 
 ### 상황 설명
 밝은 세미나실 풍경입니다. 앞쪽에서는 정장을 입은 강사가 그래프가 그려진 화이트보드 옆에 서서 발표를 하고 있습니다. 중앙에서는 네 명의 수강생들이 의자에 앉아 강사를 바라보며 노트북을 보거나 필기를 하고 있습니다. 배경에는 자연광이 들어오는 큰 창문과 책장이 보입니다.
@@ -4727,6 +4728,12 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       if (mdState.archive.length === 0) {
         mdState.archive = [{ id: "day_9_default", filename: "toeic_speaking_day09_sample.md", raw: DEFAULT_DAY09_MD }];
         saveMdArchive();
+      } else {
+        const def = mdState.archive.find(a => a.id === "day_9_default");
+        if (def && !def.raw.includes("day09_part2_seminar.jpg")) {
+          def.raw = DEFAULT_DAY09_MD;
+          saveMdArchive();
+        }
       }
       try {
         const mRaw = localStorage.getItem(MD_MISSIONS_KEY);
@@ -4745,6 +4752,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
 
     function renderInlineMd(str) {
       let s = escapeHtml(str || "");
+      s = s.replace(/!\[([^\]]*)\]\(([^\s)]+)\)/g, '<div class="scene-frame" style="margin:8px 0;"><img src="$2" alt="$1" loading="lazy" /></div>');
       s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">$1</a>');
       s = s.replace(/`([^`]+)`/g, '<code class="md-code">$1</code>');
       s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -4860,7 +4868,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
           const subMatches = [...content.matchAll(/^###\s+(.+)$/gm)];
           const intro = subMatches.length > 0 ? content.slice(0, subMatches[0].index).trim() : content;
           intro.split("\n").forEach(l => {
-            const m = l.trim().match(/^-\s*(timer_prep|timer_speak|timer_read|type|theme|topic)\s*:\s*(.+)$/i);
+            const m = l.trim().match(/^-\s*(timer_prep|timer_speak|timer_read|type|theme|topic|image)\s*:\s*(.+)$/i);
             if (m) {
               const key = m[1].toLowerCase();
               sec.meta[key] = key.startsWith("timer_") ? Number(m[2].trim()) || 0 : m[2].trim();
@@ -5120,6 +5128,23 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         html += buildTimerRecorderBar(partKey, sec.meta.timer_prep || 45, sec.meta.timer_speak || 30, 0);
       }
 
+      // Section image (e.g., Part 2 photo from `- image: ...` or locally attached photo)
+      const localImg = mdState.recUrls[partKey + "_img"];
+      const secImgSrc = localImg || sec.meta.image || "";
+      if (secImgSrc) {
+        html += `<div class="scene-frame" style="margin:10px 0 12px;"><img src="${escapeHtml(secImgSrc)}" alt="${escapeHtml(sec.heading)}" loading="eager" /></div>`;
+      }
+      if (/Part\s*2|사진/i.test(sec.heading)) {
+        html += `
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              🖼️ ${secImgSrc ? "사진 변경" : "사진 직접 첨부"}
+              <input type="file" accept="image/*" data-md-img-upload="${partKey}" style="display:none;" />
+            </label>
+          </div>
+        `;
+      }
+
       sec.subsections.forEach((sub, sIdx) => {
         const qKey = `${partKey}_sub${sIdx}`;
 
@@ -5244,6 +5269,18 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       // Wire Inline Recorders
       container.querySelectorAll("[data-rec-btn]").forEach(btn => {
         btn.addEventListener("click", () => toggleMdRecording(btn.getAttribute("data-rec-btn")));
+      });
+
+      // Wire Part 2 local photo upload
+      container.querySelectorAll("[data-md-img-upload]").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          const pk = inp.getAttribute("data-md-img-upload");
+          if (mdState.recUrls[pk + "_img"]) URL.revokeObjectURL(mdState.recUrls[pk + "_img"]);
+          mdState.recUrls[pk + "_img"] = URL.createObjectURL(f);
+          renderMdSection(entry, parsed);
+        });
       });
     }
 
