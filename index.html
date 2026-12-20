@@ -1313,47 +1313,110 @@
 
     .md-archive-bar {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .md-day-pill {
-      display: inline-flex;
+    .md-nav-group {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      font-size: 0.84rem;
+      gap: 6px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .md-day-select {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1.5px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
       font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .md-archive-drawer {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .md-archive-drawer.open {
+      display: block;
+    }
+
+    .md-archive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .md-archive-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .md-archive-card.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .md-archive-card-title {
+      font-weight: 800;
+      font-size: 0.86rem;
       color: var(--text);
       white-space: nowrap;
-      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .md-day-pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
+    .md-archive-card.active .md-archive-card-title {
+      color: var(--primary-dark);
+    }
+
+    .md-archive-card-sub {
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .md-day-del {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.1);
-      color: inherit;
-      font-size: 0.72rem;
-    }
-
-    .md-day-pill.active .md-day-del {
-      background: rgba(255, 255, 255, 0.25);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, 0.08);
+      color: var(--danger);
+      font-size: 0.76rem;
+      flex-shrink: 0;
     }
 
     .md-header-card {
@@ -1739,6 +1802,7 @@
       </div>
 
       <div class="md-archive-bar" id="mdArchiveBar"></div>
+      <div class="md-archive-drawer" id="mdArchiveDrawer"></div>
 
       <div class="md-header-card" id="mdHeaderCard"></div>
 
@@ -4730,6 +4794,8 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
     const mdState = {
       archive: [],
       activeId: null,
+      sortOrder: "asc", // "asc" (Day 1 -> 10) | "desc" (최신순)
+      drawerOpen: false,
       activeSectionIdx: 0,
       revealAll: false,
       ttsRate: 1.0,
@@ -4971,12 +5037,33 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function getMdSortKey(item) {
+      const p = parseToeicMarkdown(item.raw, item.filename);
+      const dayMatch = String(p.meta.day || "").match(/\d+/) ||
+        (item.filename + " " + p.meta.title).match(/day\s*0*(\d+)/i);
+      const dayNum = dayMatch ? Number(dayMatch[1] ?? dayMatch[0]) : 999999;
+      const dateStr = p.meta.date || "";
+      return { dayNum, dateStr, parsed: p };
+    }
+
+    function sortMdArchive() {
+      mdState.archive.sort((a, b) => {
+        const ka = getMdSortKey(a);
+        const kb = getMdSortKey(b);
+        let cmp = ka.dayNum - kb.dayNum;
+        if (cmp === 0) cmp = ka.dateStr.localeCompare(kb.dateStr);
+        if (cmp === 0) cmp = (a.filename || "").localeCompare(b.filename || "");
+        return mdState.sortOrder === "desc" ? -cmp : cmp;
+      });
+    }
+
     function getActiveMdEntry() {
       return mdState.archive.find(a => a.id === mdState.activeId) || mdState.archive[0];
     }
 
     function renderMdStudio() {
       stopMdMedia();
+      sortMdArchive();
       const entry = getActiveMdEntry();
       const parsed = parseToeicMarkdown(entry.raw, entry.filename);
 
@@ -4986,31 +5073,114 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         homeStat.textContent = `보관된 연습 세트 ${mdState.archive.length}개 · 드래그 앤 드롭 업로드 · 자동 타이머 · TTS · 녹음`;
       }
 
-      // Archive pills
+      // Clean Archive Control Bar (Prev / Dropdown / Next / Sort / Manage Drawer)
+      const activeIdx = mdState.archive.findIndex(x => x.id === entry.id);
       const archiveBar = document.getElementById("mdArchiveBar");
-      archiveBar.innerHTML = mdState.archive.map(item => {
-        const p = parseToeicMarkdown(item.raw, item.filename);
-        const label = p.meta.day ? `Day ${p.meta.day}` : p.meta.title.slice(0, 14);
+      const optionsHtml = mdState.archive.map(item => {
+        const { dayNum, parsed: p } = getMdSortKey(item);
+        const label = dayNum < 999999 ? `Day ${dayNum}` : p.meta.title.slice(0, 16);
         const dateTag = p.meta.date ? ` (${p.meta.date.slice(5)})` : "";
-        const isActive = item.id === entry.id;
-        return `
-          <div class="md-day-pill ${isActive ? "active" : ""}" data-md-id="${item.id}" style="cursor:pointer;">
-            <span>📄 ${escapeHtml(label + dateTag)}</span>
-            ${mdState.archive.length > 1 ? `<button type="button" class="md-day-del" data-md-del="${item.id}" title="삭제">✕</button>` : ""}
-          </div>
-        `;
+        const shortSum = p.meta.summary ? ` · ${p.meta.summary.slice(0, 22)}` : "";
+        return `<option value="${item.id}" ${item.id === entry.id ? "selected" : ""}>${escapeHtml(label + dateTag + shortSum)}</option>`;
       }).join("");
 
-      archiveBar.querySelectorAll("[data-md-id]").forEach(pill => {
-        pill.addEventListener("click", (e) => {
-          if (e.target.closest("[data-md-del]")) return;
-          mdState.activeId = pill.getAttribute("data-md-id");
+      archiveBar.innerHTML = `
+        <div class="md-nav-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdPrevDay" ${activeIdx <= 0 ? "disabled style='opacity:0.45;'" : ""} title="이전 Day">◀</button>
+          <select id="mdDaySelect" class="md-day-select" aria-label="Day 선택">${optionsHtml}</select>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdNextDay" ${activeIdx >= mdState.archive.length - 1 ? "disabled style='opacity:0.45;'" : ""} title="다음 Day">▶</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdToggleSort">${mdState.sortOrder === "asc" ? "↕ Day순" : "↕ 최신순"}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdToggleDrawer">🗂️ 관리 (${mdState.archive.length})</button>
+        </div>
+      `;
+
+      const sel = document.getElementById("mdDaySelect");
+      if (sel) {
+        sel.addEventListener("change", () => {
+          mdState.activeId = sel.value;
           mdState.activeSectionIdx = 0;
+          renderMdStudio();
+        });
+      }
+      const prevBtn = document.getElementById("btnMdPrevDay");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          if (activeIdx > 0) {
+            mdState.activeId = mdState.archive[activeIdx - 1].id;
+            mdState.activeSectionIdx = 0;
+            renderMdStudio();
+          }
+        });
+      }
+      const nextBtn = document.getElementById("btnMdNextDay");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          if (activeIdx < mdState.archive.length - 1) {
+            mdState.activeId = mdState.archive[activeIdx + 1].id;
+            mdState.activeSectionIdx = 0;
+            renderMdStudio();
+          }
+        });
+      }
+      const sortBtn = document.getElementById("btnMdToggleSort");
+      if (sortBtn) {
+        sortBtn.addEventListener("click", () => {
+          mdState.sortOrder = mdState.sortOrder === "asc" ? "desc" : "asc";
+          renderMdStudio();
+        });
+      }
+      const drawerBtn = document.getElementById("btnMdToggleDrawer");
+      const drawerEl = document.getElementById("mdArchiveDrawer");
+      if (drawerBtn) {
+        drawerBtn.addEventListener("click", () => {
+          mdState.drawerOpen = !mdState.drawerOpen;
+          drawerEl.classList.toggle("open", mdState.drawerOpen);
+        });
+      }
+
+      // Render Archive Management Drawer
+      drawerEl.classList.toggle("open", mdState.drawerOpen);
+      drawerEl.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="font-size:0.86rem;color:var(--text);">🗂️ 저장된 Day 보관함 (총 ${mdState.archive.length}개 · ${mdState.sortOrder === "asc" ? "Day 오름차순" : "최신순"})</strong>
+          <span style="font-size:0.76rem;color:var(--text-subtle);">클릭해 이동 · ✕로 삭제</span>
+        </div>
+        <div class="md-archive-grid">
+          ${mdState.archive.map(item => {
+            const { dayNum, parsed: p } = getMdSortKey(item);
+            const label = dayNum < 999999 ? `Day ${dayNum}` : p.meta.title.slice(0, 14);
+            const dateTag = p.meta.date ? ` (${p.meta.date.slice(5)})` : "";
+            const mSec = p.sections.find(s => s.isMission);
+            const totalM = mSec ? mSec.missions.length : 0;
+            const doneM = mSec ? mSec.missions.filter((_, i) => Boolean((mdState.missions[item.id] || {})[i])).length : 0;
+            const mTag = totalM > 0 ? ` · 미션 ${doneM}/${totalM}` : "";
+            const isActive = item.id === entry.id;
+            return `
+              <div class="md-archive-card ${isActive ? "active" : ""}" data-md-id="${item.id}">
+                <div style="min-width:0;flex:1;">
+                  <div class="md-archive-card-title">📄 ${escapeHtml(label + dateTag)}</div>
+                  <div class="md-archive-card-sub">${escapeHtml((p.meta.summary || p.meta.title) + mTag)}</div>
+                </div>
+                ${mdState.archive.length > 1 ? `<button type="button" class="md-day-del" data-md-del="${item.id}" title="삭제">✕</button>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      drawerEl.querySelectorAll("[data-md-id]").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-md-del]")) return;
+          mdState.activeId = card.getAttribute("data-md-id");
+          mdState.activeSectionIdx = 0;
+          mdState.drawerOpen = false;
           renderMdStudio();
         });
       });
 
-      archiveBar.querySelectorAll("[data-md-del]").forEach(btn => {
+      drawerEl.querySelectorAll("[data-md-del]").forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const delId = btn.getAttribute("data-md-del");
