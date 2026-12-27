@@ -1642,6 +1642,69 @@
       margin-top: 8px;
     }
 
+    /* MD Per-Question Persistent Answer Log */
+    .md-answer-log {
+      margin-top: 10px;
+      padding: 12px 13px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+    }
+
+    .md-answer-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .md-answer-textarea {
+      width: 100%;
+      min-height: 74px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .md-history-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .md-history-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.85rem;
+    }
+
+    .md-history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+    }
+
+    .md-history-text {
+      white-space: pre-wrap;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
     /* Responsive */
     @media (max-width: 720px) {
       .topbar-inner {
@@ -1818,6 +1881,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btnMdToggleAllReveal">👁️ 전체 보기</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMdExportAnswers">📥 내 답변 내보내기</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnMdResetSample">Day 9 기본 복원</button>
         </div>
       </div>
@@ -4655,6 +4719,9 @@ Return ONLY valid JSON with this exact schema:
     // =========================================================
     const MD_ARCHIVE_KEY = "toeic_speaking_md_archive_v1";
     const MD_MISSIONS_KEY = "toeic_speaking_md_missions_v1";
+    const MD_ANSWERS_KEY = "toeic_speaking_md_answers_v1";
+    const MD_AUDIO_DB_NAME = "toeic_speaking_md_audio_db";
+    const MD_AUDIO_STORE = "recordings";
 
     const DEFAULT_DAY09_MD = `---
 day: 9
@@ -4800,6 +4867,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       revealAll: false,
       ttsRate: 1.0,
       missions: {},
+      answers: {}, // { [key]: { draft: string, history: [{ id, text, wordCount, savedAt }] } }
       activeTimerId: null,
       activeTimerKey: null,
       timerPhase: "idle",
@@ -4808,8 +4876,64 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       recorder: null,
       recStream: null,
       recKey: null,
-      recUrls: {}
+      recUrls: {},
+      sttRec: null,
+      sttKey: null
     };
+
+    // IndexedDB helper for persistent MD audio recordings
+    function openMdAudioDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error("no idb")); return; }
+        const req = indexedDB.open(MD_AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(MD_AUDIO_STORE)) {
+            db.createObjectStore(MD_AUDIO_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMdAudioBlob(key, blob) {
+      try {
+        const db = await openMdAudioDb();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(MD_AUDIO_STORE, "readwrite");
+          tx.objectStore(MD_AUDIO_STORE).put(blob, key);
+          tx.oncomplete = res;
+          tx.onerror = rej;
+        });
+      } catch (e) {}
+    }
+
+    async function loadMdAudioBlob(key) {
+      try {
+        const db = await openMdAudioDb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(MD_AUDIO_STORE, "readonly");
+          const r = tx.objectStore(MD_AUDIO_STORE).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = rej;
+        });
+      } catch (e) { return null; }
+    }
+
+    function saveMdAnswers() {
+      try { localStorage.setItem(MD_ANSWERS_KEY, JSON.stringify(mdState.answers)); } catch (e) {}
+    }
+
+    function getMdAnswerRecord(key) {
+      if (!mdState.answers[key]) {
+        mdState.answers[key] = { draft: "", history: [] };
+      }
+      if (!Array.isArray(mdState.answers[key].history)) {
+        mdState.answers[key].history = [];
+      }
+      return mdState.answers[key];
+    }
 
     function loadMdStorage() {
       try {
@@ -4832,6 +4956,10 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       try {
         const mRaw = localStorage.getItem(MD_MISSIONS_KEY);
         if (mRaw) mdState.missions = JSON.parse(mRaw) || {};
+      } catch (e) {}
+      try {
+        const aRaw = localStorage.getItem(MD_ANSWERS_KEY);
+        if (aRaw) mdState.answers = JSON.parse(aRaw) || {};
       } catch (e) {}
       mdState.activeId = mdState.archive[0].id;
     }
@@ -5025,6 +5153,11 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         mdState.recStream = null;
       }
       mdState.recKey = null;
+      if (mdState.sttRec) {
+        try { mdState.sttRec.onend = null; mdState.sttRec.stop(); } catch (e) {}
+        mdState.sttRec = null;
+      }
+      mdState.sttKey = null;
     }
 
     function openMdStudio() {
@@ -5248,6 +5381,45 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       `;
     }
 
+    function buildAnswerLogBox(key, label) {
+      const rec = getMdAnswerRecord(key);
+      const draft = rec.draft || "";
+      const words = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
+      const hist = rec.history || [];
+      const histHtml = hist.length === 0
+        ? `<div style="font-size:0.8rem;color:var(--text-subtle);margin-top:6px;">아직 저장된 기록이 없습니다. 답변 작성 후 「💾 기록 저장」을 누르면 회차별로 누적됩니다.</div>`
+        : `<div class="md-history-list">` + hist.map((h, idx) => {
+            const attemptNo = hist.length - idx;
+            return `
+              <div class="md-history-item">
+                <div class="md-history-meta">
+                  <span><strong>#${attemptNo}회차</strong> · ${formatDateShort(h.savedAt)} · ${h.wordCount || 0} words</span>
+                  <span style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" style="min-height:26px;padding:2px 8px;font-size:0.74rem;" data-ans-load="${key}" data-ans-hid="${h.id}">불러오기</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="min-height:26px;padding:2px 8px;font-size:0.74rem;color:var(--danger);" data-ans-del="${key}" data-ans-hid="${h.id}">삭제</button>
+                  </span>
+                </div>
+                <div class="md-history-text">${escapeHtml(h.text)}</div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+
+      return `
+        <div class="md-answer-log" data-ans-box="${key}">
+          <div class="md-answer-log-head">
+            <strong style="font-size:0.86rem;color:var(--text);">✍️ 내 답변 기록 (${escapeHtml(label)}) · 누적 ${hist.length}회</strong>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.76rem;color:var(--text-subtle);" data-ans-wc="${key}">${words} words</span>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px;padding:4px 9px;font-size:0.78rem;" data-md-stt="${key}">🗣️ 받아쓰기</button>
+              <button type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:4px 10px;font-size:0.78rem;" data-ans-save="${key}">💾 기록 저장</button>
+            </div>
+          </div>
+          <textarea class="md-answer-textarea" data-ans-input="${key}" placeholder="말한 답변을 받아쓰거나 직접 정리해 두고 「💾 기록 저장」으로 회차별 기록을 쌓아 보세요.">${escapeHtml(draft)}</textarea>
+          <div data-ans-hist="${key}">${histHtml}</div>
+        </div>
+      `;
+    }
+
     function buildCollapsible(title, bodyHtml, extraHeaderBtn = "") {
       const openCls = mdState.revealAll ? "open" : "";
       return `
@@ -5324,6 +5496,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         html += buildTimerRecorderBar(partKey + "_read", 0, 0, sec.meta.timer_read);
       } else if (!hasQuestionSub && (sec.meta.timer_prep || sec.meta.timer_speak)) {
         html += buildTimerRecorderBar(partKey, sec.meta.timer_prep || 45, sec.meta.timer_speak || 30, 0);
+        html += buildAnswerLogBox(partKey, sec.shortLabel);
       }
 
       // Section image (e.g., Part 2 photo from `- image: ...`, auto-mapped Day photo, or locally attached photo)
@@ -5373,6 +5546,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
             html += `<div class="question-prompt" style="margin-bottom:8px;">${renderInlineMd(sub.question)}</div>`;
           }
           html += buildTimerRecorderBar(qKey, pSec, spSec, 0);
+          html += buildAnswerLogBox(qKey, sub.title);
           if (sub.notetaking) {
             html += buildCollapsible("📝 45초 노트테이킹 예시", `<div>${renderInlineMd(sub.notetaking)}</div>`);
           }
@@ -5479,9 +5653,91 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         });
       });
 
-      // Wire Inline Recorders
+      // Wire Inline Recorders & restore saved audio from IndexedDB
       container.querySelectorAll("[data-rec-btn]").forEach(btn => {
-        btn.addEventListener("click", () => toggleMdRecording(btn.getAttribute("data-rec-btn")));
+        const rk = btn.getAttribute("data-rec-btn");
+        btn.addEventListener("click", () => toggleMdRecording(rk));
+        if (!mdState.recUrls[rk]) {
+          loadMdAudioBlob(rk).then(blob => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            mdState.recUrls[rk] = url;
+            const aEl = container.querySelector(`[data-rec-audio="${rk}"]`);
+            const wEl = container.querySelector(`[data-rec-wrap="${rk}"]`);
+            if (aEl) aEl.src = url;
+            if (wEl) wEl.style.display = "block";
+            btn.textContent = "🎤 다시 녹음";
+          });
+        }
+      });
+
+      // Wire Per-Question Answer Log (draft auto-save, save snapshot, load, delete, STT)
+      container.querySelectorAll("[data-ans-input]").forEach(ta => {
+        ta.addEventListener("input", () => {
+          const ak = ta.getAttribute("data-ans-input");
+          const rec = getMdAnswerRecord(ak);
+          rec.draft = ta.value;
+          saveMdAnswers();
+          const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
+          const wcEl = container.querySelector(`[data-ans-wc="${ak}"]`);
+          if (wcEl) wcEl.textContent = `${wc} words`;
+        });
+      });
+
+      container.querySelectorAll("[data-ans-save]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ak = btn.getAttribute("data-ans-save");
+          const ta = container.querySelector(`[data-ans-input="${ak}"]`);
+          const txt = (ta ? ta.value : "").trim();
+          if (!txt) {
+            alert("저장할 답변 내용을 먼저 입력하거나 받아쓰기해 주세요.");
+            return;
+          }
+          const rec = getMdAnswerRecord(ak);
+          rec.draft = txt;
+          rec.history.unshift({
+            id: "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+            text: txt,
+            wordCount: txt.split(/\s+/).filter(Boolean).length,
+            savedAt: new Date().toISOString()
+          });
+          saveMdAnswers();
+          renderMdSection(entry, parsed);
+        });
+      });
+
+      container.querySelectorAll("[data-ans-load]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ak = btn.getAttribute("data-ans-load");
+          const hid = btn.getAttribute("data-ans-hid");
+          const rec = getMdAnswerRecord(ak);
+          const found = rec.history.find(h => h.id === hid);
+          if (!found) return;
+          rec.draft = found.text;
+          saveMdAnswers();
+          const ta = container.querySelector(`[data-ans-input="${ak}"]`);
+          if (ta) {
+            ta.value = found.text;
+            ta.dispatchEvent(new Event("input"));
+            ta.focus();
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-ans-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!confirm("이 답변 기록을 삭제할까요?")) return;
+          const ak = btn.getAttribute("data-ans-del");
+          const hid = btn.getAttribute("data-ans-hid");
+          const rec = getMdAnswerRecord(ak);
+          rec.history = rec.history.filter(h => h.id !== hid);
+          saveMdAnswers();
+          renderMdSection(entry, parsed);
+        });
+      });
+
+      container.querySelectorAll("[data-md-stt]").forEach(btn => {
+        btn.addEventListener("click", () => toggleMdStt(btn.getAttribute("data-md-stt")));
       });
 
       // Wire Part 2 local photo upload
@@ -5581,6 +5837,7 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: mimeType || "audio/webm" });
+          saveMdAudioBlob(key, blob);
           if (mdState.recUrls[key]) URL.revokeObjectURL(mdState.recUrls[key]);
           const url = URL.createObjectURL(blob);
           mdState.recUrls[key] = url;
@@ -5596,6 +5853,138 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
       } catch (err) {
         alert("마이크 권한을 허용해 주세요.");
       }
+    }
+
+    function toggleMdStt(key) {
+      const container = document.getElementById("mdSectionBody");
+      const btn = container.querySelector(`[data-md-stt="${key}"]`);
+      const ta = container.querySelector(`[data-ans-input="${key}"]`);
+
+      if (mdState.sttKey === key && mdState.sttRec) {
+        try { mdState.sttRec.onend = null; mdState.sttRec.stop(); } catch (e) {}
+        mdState.sttRec = null;
+        mdState.sttKey = null;
+        if (btn) btn.textContent = "🗣️ 받아쓰기";
+        return;
+      }
+
+      if (mdState.sttRec) {
+        try { mdState.sttRec.onend = null; mdState.sttRec.stop(); } catch (e) {}
+        mdState.sttRec = null;
+        mdState.sttKey = null;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("이 브라우저에서는 실시간 영어 받아쓰기가 지원되지 않습니다. 텍스트를 직접 입력해 저장해 주세요.");
+        return;
+      }
+
+      stopTTS();
+      let baseText = (ta ? ta.value : "").trim();
+      let finalBuf = baseText;
+      let lastInterim = "";
+
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onresult = (ev) => {
+        let interim = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) {
+            finalBuf = (finalBuf + " " + t).trim();
+          } else {
+            interim += t;
+          }
+        }
+        lastInterim = interim;
+        const combined = (finalBuf + (interim ? " " + interim : "")).trim();
+        if (ta) {
+          ta.value = combined;
+          ta.dispatchEvent(new Event("input"));
+        }
+      };
+
+      rec.onerror = () => {};
+      rec.onend = () => {
+        if (lastInterim.trim()) {
+          finalBuf = (finalBuf + " " + lastInterim).trim();
+          lastInterim = "";
+          if (ta) {
+            ta.value = finalBuf;
+            ta.dispatchEvent(new Event("input"));
+          }
+        }
+        if (mdState.sttKey === key) {
+          mdState.sttRec = null;
+          mdState.sttKey = null;
+          if (btn) btn.textContent = "🗣️ 받아쓰기";
+        }
+      };
+
+      mdState.sttRec = rec;
+      mdState.sttKey = key;
+      if (btn) btn.textContent = "⏹ 받아쓰기 중지";
+      try { rec.start(); } catch (e) {}
+    }
+
+    function exportMdAnswers() {
+      const entry = getActiveMdEntry();
+      const parsed = parseToeicMarkdown(entry.raw, entry.filename);
+      const dayLabel = parsed.meta.day ? `Day ${parsed.meta.day}` : parsed.meta.title;
+      const lines = [`# ${dayLabel} 내 답변 기록`, `- 파일: ${entry.filename}`, `- 내보낸 시각: ${new Date().toLocaleString("ko-KR")}`, ""];
+      let foundAny = false;
+
+      parsed.sections.forEach((sec, sIdx) => {
+        if (sec.isMission) return;
+        const partKey = `${entry.id}_sec${sIdx}`;
+        const hasQ = sec.subsections.some(s => s.isQuestion);
+        const items = [];
+        if (!hasQ && (sec.meta.timer_prep || sec.meta.timer_speak)) {
+          items.push({ key: partKey, label: sec.heading });
+        }
+        sec.subsections.forEach((sub, subIdx) => {
+          if (sub.isQuestion) {
+            items.push({ key: `${partKey}_sub${subIdx}`, label: `${sec.shortLabel} - ${sub.title}`, q: sub.question });
+          }
+        });
+
+        items.forEach(it => {
+          const rec = mdState.answers[it.key];
+          if (!rec || (!rec.draft?.trim() && (!rec.history || rec.history.length === 0))) return;
+          foundAny = true;
+          lines.push(`## ${it.label}`);
+          if (it.q) lines.push(`- **질문**: ${it.q}`);
+          if (rec.history && rec.history.length > 0) {
+            rec.history.forEach((h, idx) => {
+              const no = rec.history.length - idx;
+              lines.push(`### #${no}회차 (${formatDateShort(h.savedAt)} · ${h.wordCount} words)`);
+              lines.push(`> ${h.text.replace(/\n/g, "\n> ")}`);
+              lines.push("");
+            });
+          } else if (rec.draft?.trim()) {
+            lines.push(`### 작성 중인 초안`);
+            lines.push(`> ${rec.draft.trim().replace(/\n/g, "\n> ")}`);
+            lines.push("");
+          }
+        });
+      });
+
+      if (!foundAny) {
+        alert("이 Day에 아직 저장된 내 답변이 없습니다.");
+        return;
+      }
+
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${dayLabel.replace(/\s+/g, "_")}_내답변기록.md`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function handleMdFiles(fileList) {
@@ -5657,6 +6046,11 @@ summary: 신제품 광고, 세미나실 사진 묘사, 대중교통, 출장 일�
         const entry = getActiveMdEntry();
         renderMdSection(entry, parseToeicMarkdown(entry.raw, entry.filename));
       });
+    }
+
+    const btnMdExportAnswers = document.getElementById("btnMdExportAnswers");
+    if (btnMdExportAnswers) {
+      btnMdExportAnswers.addEventListener("click", exportMdAnswers);
     }
 
     const btnMdResetSample = document.getElementById("btnMdResetSample");
